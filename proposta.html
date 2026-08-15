@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposta Comercial | Buona Pastelaria & Onira Labs</title>
+    <meta name="description" content="Proposta comercial de canal digital próprio para a Buona Pastelaria: R$ 1.000 em dinheiro/Pix + R$ 500 em permuta de consumação. Economia direta das taxas do iFood.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-page: #FAFAFC;
+            --bg-card: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-main: #334155;
+            --text-muted: #64748B;
+            
+            --primary: #EA580C;
+            --primary-hover: #C2410C;
+            --primary-light: #FFF7ED;
+            
+            --green: #10B981;
+            --green-light: #ECFDF5;
+            --green-dark: #047857;
+            
+            --border: #E2E8F0;
+            --font-heading: 'Outfit', -apple-system, sans-serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Nav */
+        .proposal-nav {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #F1F5F9;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: var(--primary-light);
+            color: var(--primary-hover);
+            border-color: var(--primary);
+        }
+
+        /* Main Hero Hook */
+        .offer-hero { padding: 28px 0 20px 0; }
+
+        .hook-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(234, 88, 12, 0.1);
+            color: var(--primary);
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .offer-title {
+            font-family: var(--font-heading);
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            line-height: 1.15;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .offer-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Direct Domain Suggestion */
+        .domain-box {
+            background: #0F172A;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #FFFFFF;
+        }
+
+        .domain-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .domain-badge {
+            background: #10B981;
+            color: #064E3B;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .domain-name {
+            font-family: var(--font-heading);
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #38BDF8;
+        }
+
+        .domain-price {
+            font-size: 0.8rem;
+            color: #94A3B8;
+        }
+
+        /* Proposal Card Containers */
+        .prop-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        .card-header-clean {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header-clean h3 {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .card-header-clean i {
+            color: var(--primary);
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Split Pricing Grid */
+        .price-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .price-split-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            background: #FAFAFC;
+            text-align: center;
+        }
+
+        .price-split-box.highlight-box {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .price-split-val {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin: 6px 0;
+        }
+
+        .price-split-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .price-split-desc {
+            font-size: 0.8rem;
+            color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        /* Maintenance Badge */
+        .maint-strip {
+            background: #F8FAFC;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.88rem;
+        }
+
+        /* Checklist Comparison */
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .checklist-item:last-child { border-bottom: none; }
+
+        .check-icon {
+            color: var(--green);
+            flex-shrink: 0;
+            margin-top: 2px;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* CTA WhatsApp Sticky Bar */
+        .cta-box {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            margin: 28px 0 40px 0;
+        }
+
+        .btn-cta-wa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px 24px;
+            background: #25D366;
+            color: #FFFFFF;
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 1.15rem;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+        }
+
+        .btn-cta-wa:hover {
+            background: #1EBE57;
+            transform: translateY(-2px);
+        }
+
+        .dev-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .offer-title { font-size: 1.7rem; }
+            .price-split-grid { grid-template-columns: 1fr; }
+            .domain-box { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Nav -->
+    <nav class="proposal-nav">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand-logo-link">
+                <img src="assets/logo.svg" alt="Buona Pastelaria" style="height: 38px; width: auto;">
+            </a>
+            <a href="index.html" class="back-link">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Ver Site Demonstração
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Hook -->
+        <header class="offer-hero">
+            <div class="hook-badge">
+                <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> PROPOSTA EXCLUSIVA ONIRA LABS
+            </div>
+            <h1 class="offer-title">
+                Seu Site Próprio Pronto: <span style="color: var(--primary);">R$ 1.000,00</span> + Permuta.
+            </h1>
+            <p class="offer-subtitle">
+                Elimine taxas abusivas de 23% a 27% em plataformas intermediárias e tenha seu canal direto de vendas no WhatsApp com cardápio interativo e chave Pix integrada.
+            </p>
+        </header>
+
+        <!-- Suggested Official Domain -->
+        <div class="domain-box">
+            <div class="domain-info">
+                <i data-lucide="globe" style="color: #38BDF8; width: 24px; height: 24px;"></i>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="domain-name">buonapastelaria.com.br</span>
+                        <span class="domain-badge">Disponível</span>
+                    </div>
+                    <div class="domain-price">Registrado diretamente no CNPJ da Buona Pastelaria (R$ 40/ano no Registro.br)</div>
+                </div>
+            </div>
+            <div style="font-size: 0.78rem; color: #94A3B8;">
+                ✦ Configuração DNS inclusa
+            </div>
+        </div>
+
+        <!-- 1. Detalhes Financeiros & Formato Permuta -->
+        <div class="prop-card">
+            <div class="card-header-clean">
+                <i data-lucide="wallet"></i>
+                <h3>Investimento & Condição Comercial Especial</h3>
+            </div>
+            
+            <p style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 12px;">
+                Para viabilizar uma parceria prática com a <strong>Buona Pastelaria (Volnei Pacheco e Vanda de Oliveira)</strong>, estruturamos o pagamento com entrada em dinheiro e permuta gastronômica:
+            </p>
+
+            <div class="price-split-grid">
+                <div class="price-split-box highlight-box">
+                    <div class="price-split-label">Pagamento em Dinheiro / Pix</div>
+                    <div class="price-split-val" style="color: var(--primary);">R$ 1.000</div>
+                    <div class="price-split-desc">Entrada de 50% no aceite + 50% na publicação oficial no domínio.</div>
+                </div>
+
+                <div class="price-split-box">
+                    <div class="price-split-label">Permuta Gastronômica</div>
+                    <div class="price-split-val" style="color: #0F172A;">R$ 500</div>
+                    <div class="price-split-desc">Crédito em pastéis / consumo para a equipe Onira Labs ao longo de 60 dias.</div>
+                </div>
+            </div>
+
+            <div class="maint-strip">
+                <div>
+                    <strong>Servidor Nuvem + Certificado SSL + Suporte:</strong><br>
+                    <span style="color: var(--text-muted); font-size: 0.82rem;">Hospedagem de alta velocidade e atualizações de cardápio</span>
+                </div>
+                <div style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-dark);">
+                    R$ 100<span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">/mês</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. O que está incluso no pacote -->
+        <div class="prop-card">
+            <div class="card-header-clean">
+                <i data-lucide="check-circle-2"></i>
+                <h3>O Que Está Incluso na Entrega</h3>
+            </div>
+
+            <div class="checklist-item">
+                <i data-lucide="check" class="check-icon"></i>
+                <div>
+                    <strong>Canal de Vendas Próprio Completo:</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Site responsivo para celular e computador com cardápio interativo e seleção de tamanhos (P / G).</div>
+                </div>
+            </div>
+
+            <div class="checklist-item">
+                <i data-lucide="check" class="check-icon"></i>
+                <div>
+                    <strong>Checkout Direto no WhatsApp:</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">O cliente monta o pedido e a mensagem chega pronta e formatada na tela da sua cozinha com endereço, taxa e itens.</div>
+                </div>
+            </div>
+
+            <div class="checklist-item">
+                <i data-lucide="check" class="check-icon"></i>
+                <div>
+                    <strong>Chave Pix Copia e Cola Integrada:</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">O cliente clica em "Copiar Chave Pix" direto no carrinho, agilizando o pagamento e reduzindo desistências.</div>
+                </div>
+            </div>
+
+            <div class="checklist-item">
+                <i data-lucide="check" class="check-icon"></i>
+                <div>
+                    <strong>PWA (Aplicativo Sem Instalação de Loja):</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">O cliente pode salvar o ícone da Buona Pastelaria na tela inicial do celular como um aplicativo rápido.</div>
+                </div>
+            </div>
+
+            <div class="checklist-item">
+                <i data-lucide="check" class="check-icon"></i>
+                <div>
+                    <strong>Presença no Google Maps & SEO Local:</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Otimização para aparecer quando clientes buscarem "pastelaria no centro de caxias" no Google.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Economia Real Comparada -->
+        <div class="prop-card" style="background: #F0FDF4; border-color: #BBF7D0;">
+            <div class="card-header-clean" style="border-color: #DCFCE7;">
+                <i data-lucide="trending-up" style="color: var(--green);"></i>
+                <h3 style="color: var(--green-dark);">Por Que Ter Canal Próprio?</h3>
+            </div>
+
+            <p style="font-size: 0.92rem; color: #166534; line-height: 1.6; margin-bottom: 14px;">
+                Se a Buona Pastelaria vende <strong>R$ 10.000/mês</strong> pelo iFood, você deixa cerca de <strong>R$ 2.300 a R$ 2.700 todo mês</strong> em comissões para o aplicativo.
+            </p>
+            <p style="font-size: 0.92rem; color: #166534; line-height: 1.6;">
+                Com o site próprio, o lucro é 100% da Buona Pastelaria e você constrói uma base de clientes fiéis no seu WhatsApp próprio.
+            </p>
+        </div>
+
+        <!-- 4. CTA de Fechamento -->
+        <div class="cta-box">
+            <h3 style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; color: var(--text-dark); margin-bottom: 8px;">
+                Vamos Ativar o Canal Digital da Buona?
+            </h1>
+            <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 20px;">
+                Clique no botão abaixo para aprovar a proposta e agendarmos o registro do domínio e ativação oficial.
+            </p>
+
+            <a href="https://wa.me/5554996862169?text=Ol%C3%A1%20Jeff%2C%20gostei%20do%20site%20da%20Buona%20Pastelaria!%20Vamos%20fechar%20a%20proposta%20de%20R%24%201.000%20%2B%20permuta." target="_blank" class="btn-cta-wa">
+                <i data-lucide="message-circle"></i> Aprovar Proposta no WhatsApp
+            </a>
+
+            <div class="dev-badge">
+                <i data-lucide="shield-check" style="width: 16px; height: 16px; color: var(--green);"></i>
+                <span>Desenvolvido por <strong>Jeff Motta • Onira Labs</strong> (Caxias do Sul - RS)</span>
+            </div>
+            <div style="margin-top: 8px; font-size: 0.8rem; color: #94A3B8;">
+                WhatsApp Direto: <strong>(54) 99686-2169</strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
