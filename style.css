@@ -988,7 +988,7 @@ h1, h2, h3, h4, .brand-name {
 .footer-dev-link { color: var(--primary); text-decoration: none; font-weight: 700; }
 
 /* ==========================================================================
-   SHOPPING CART DRAWER - CLAEM MASTER TEMPLATE STRUCTURE
+   SHOPPING CART DRAWER - CLAEM UNIFIED STANDARD (BUONA BRAND COLORS)
    ========================================================================== */
 
 .cart-drawer-overlay {
@@ -1013,21 +1013,27 @@ h1, h2, h3, h4, .brand-name {
 .cart-drawer {
     position: fixed;
     top: 0;
-    right: -520px;
+    right: 0;
     width: 100%;
     max-width: 440px;
     height: 100vh;
+    height: 100dvh;
     background: #0B0B0C;
     border-left: 1px solid rgba(255, 255, 255, 0.12);
     z-index: 2001;
     display: flex;
     flex-direction: column;
-    transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    visibility: hidden;
 }
 
 .cart-drawer.active, .cart-drawer.open {
-    right: 0;
+    transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
 }
 
 /* Fixed Drawer Header */
@@ -1055,7 +1061,7 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-header-title i {
-    color: var(--primary) !important;
+    color: #EA580C !important;
     width: 20px;
     height: 20px;
 }
@@ -1108,11 +1114,10 @@ h1, h2, h3, h4, .brand-name {
     -webkit-overflow-scrolling: touch;
 }
 
-.cart-section-header {
+.cart-section {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .cart-section-title {
@@ -1141,7 +1146,7 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-item:hover {
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .cart-item-info {
@@ -1154,6 +1159,7 @@ h1, h2, h3, h4, .brand-name {
     font-size: 0.92rem;
     font-weight: 700;
     margin-bottom: 3px;
+    line-height: 1.25;
 }
 
 .cart-item-info p {
@@ -1178,9 +1184,9 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-item-price {
-    color: #F59E0B;
+    color: #10B981 !important;
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     margin-top: 5px;
     display: block;
 }
@@ -1214,9 +1220,9 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-qty-btn:hover {
-    background: #F59E0B;
-    color: #000000;
-    border-color: #F59E0B;
+    background: #EA580C;
+    color: #FFFFFF;
+    border-color: #EA580C;
 }
 
 .cart-qty-num {
@@ -1262,15 +1268,15 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .del-btn:hover, .pay-btn:hover {
-    border-color: #F59E0B;
+    border-color: #EA580C;
     color: #FFFFFF;
 }
 
 .del-btn.active, .pay-btn.active {
-    border-color: #F59E0B;
-    color: #FFFFFF;
-    background: rgba(245, 158, 11, 0.25);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    background: rgba(234, 88, 12, 0.22) !important;
+    box-shadow: 0 0 12px rgba(234, 88, 12, 0.25) !important;
 }
 
 .input-dark {
@@ -1282,13 +1288,18 @@ h1, h2, h3, h4, .brand-name {
     color: #FFFFFF;
     font-family: var(--font-body);
     font-size: 0.85rem;
+    box-sizing: border-box;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-dark:focus {
     outline: none;
-    border-color: #F59E0B;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+    border-color: #EA580C;
+    box-shadow: 0 0 8px rgba(234, 88, 12, 0.3);
+}
+
+.input-dark::placeholder {
+    color: #71717A;
 }
 
 /* Input Error Highlight Shake */
@@ -1304,10 +1315,10 @@ h1, h2, h3, h4, .brand-name {
     40%, 80% { transform: translateX(6px); }
 }
 
-/* Pix Lock Info Box with Dynamic QR Code */
+/* Pix Lock Info Box */
 .pix-lock-box {
-    background: rgba(16, 185, 129, 0.08);
-    border: 1px solid rgba(16, 185, 129, 0.25);
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 8px;
     padding: 12px;
     margin-top: 8px;
@@ -1317,42 +1328,16 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #10B981;
+    color: #38BDF8;
     font-weight: 700;
     font-size: 0.82rem;
     margin-bottom: 8px;
 }
 
-.pix-qr-container {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.pix-qr-code {
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    background: #FFFFFF;
-    padding: 4px;
-    flex-shrink: 0;
-}
-
-.pix-qr-info {
-    flex: 1;
-}
-
-.pix-lock-desc {
-    font-size: 0.76rem;
-    color: #A1A1AA;
-    line-height: 1.35;
-    margin-bottom: 6px;
-}
-
-/* COPIAR PIX BUTTON - CYAN ACCENT & SUCCESS GREEN STATE TRANSITION */
+/* COPIAR PIX BUTTON */
 .btn-copy-pix {
     width: 100%;
-    padding: 8px;
+    padding: 9px 12px;
     background: rgba(56, 189, 248, 0.12) !important;
     border: 1px solid rgba(56, 189, 248, 0.4) !important;
     color: #38BDF8 !important;
@@ -1364,9 +1349,10 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     transition: all 0.25s ease;
     user-select: none;
+    margin-top: 6px;
 }
 
 .btn-copy-pix:hover {
@@ -1407,7 +1393,7 @@ h1, h2, h3, h4, .brand-name {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.summary-line.total #cart-grand-total {
+.summary-line.total #cart-total-price {
     color: #10B981 !important;
     font-size: 1.3rem;
     font-weight: 900;
@@ -1978,6 +1964,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
         width: 100%;
         max-width: 100%;
     }
+
+    .onira-cta {
+        bottom: 84px;
+        right: 14px;
+        left: 14px;
+        max-width: none;
+    }
+    .onira-cta-hook { font-size: 0.72rem; }
+    .onira-cta-call { font-size: 0.82rem; }
 }
 
 @media (max-width: 480px) {
@@ -1988,4 +1983,93 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     .header-container {
         padding: 0 8px;
     }
+}
+
+/* ==========================================================================
+   FLOATING ONIRA PROPOSAL WIDGET (MASTER TEMPLATE COMPONENT)
+   ========================================================================== */
+.onira-cta {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 990;
+    display: none;              /* Shown by JS on scroll; hidden if dismissed */
+    align-items: stretch;
+    max-width: 320px;
+    background: #0B0B0C;
+    color: #FFFFFF;
+    border: 1px solid rgba(234, 88, 12, 0.4);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(234, 88, 12, 0.2);
+    overflow: hidden;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+}
+
+.onira-cta:hover {
+    border-color: #EA580C;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6), 0 0 22px rgba(234, 88, 12, 0.35);
+}
+
+.onira-cta-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 10px 11px 14px;
+    text-decoration: none;
+    color: inherit;
+    flex: 1;
+}
+
+.onira-cta-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid #EA580C;
+}
+
+.onira-cta-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.onira-cta-hook {
+    font-size: 0.76rem;
+    color: #94A3B8;
+    font-weight: 500;
+}
+
+.onira-cta-call {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #FFFFFF;
+}
+
+.onira-cta-close {
+    flex-shrink: 0;
+    width: 36px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.onira-cta-close:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #EF4444;
+}
+
+.onira-cta-close i {
+    width: 16px;
+    height: 16px;
 }
