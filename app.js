@@ -715,10 +715,14 @@ function updateCartUI() {
     const allBadges = document.querySelectorAll('.cart-count');
     allBadges.forEach(b => b.innerText = totalQuantity);
 
-    // Header & Drawer Clear Buttons
+    // Header, Floating & Drawer Clear Buttons
     const clearHeaderBtn = document.getElementById('cart-clear-header');
     if (clearHeaderBtn) {
         clearHeaderBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
+    }
+    const clearFloatingBtn = document.getElementById('cart-clear-floating');
+    if (clearFloatingBtn) {
+        clearFloatingBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
     }
     const clearDrawerBtn = document.getElementById('btn-clear-cart-drawer');
     if (clearDrawerBtn) {
@@ -868,12 +872,18 @@ function openConfirmation() {
     }
 
     overlay.hidden = false;
+    overlay.removeAttribute('hidden');
+    overlay.style.display = 'flex';
     if (window.lucide) window.lucide.createIcons();
 }
 
 function closeConfirmation() {
     const overlay = document.getElementById('confirm-clear');
-    if (overlay) overlay.hidden = true;
+    if (overlay) {
+        overlay.hidden = true;
+        overlay.setAttribute('hidden', '');
+        overlay.style.display = 'none';
+    }
 }
 
 function clearCart() {

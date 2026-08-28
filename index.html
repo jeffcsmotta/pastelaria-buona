@@ -533,6 +533,9 @@
             </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="cart-clear-btn-floating" id="cart-clear-floating" onclick="event.stopPropagation(); window.clearCart();" title="Limpar pedido" aria-label="Limpar pedido">
+                <i data-lucide="trash-2"></i>
+            </button>
             <div id="floating-cart-total" style="font-size: 1.15rem; font-weight: 900; font-family: 'Outfit', sans-serif;">R$ 0,00</div>
             <i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i>
         </div>
