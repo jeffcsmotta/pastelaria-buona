@@ -8,7 +8,6 @@ const CLIENT_CONFIG = {
     name: 'Buona Pastelaria Artesanal',
     phoneFormatted: '(54) 3208-3933',
     whatsappNumber: '555432083933',
-    pixKey: '30637779000111',
     address: 'Rua Bento Gonçalves, 880 (esq. com Rua Ver. Mário Pezzi) - Centro, Caxias do Sul - RS',
     deliveryFee: 5.00,
     hours: {
@@ -355,7 +354,7 @@ let searchQuery = '';
 let selectedItemForModal = null;
 let currentModalSize = 'G';
 let fulfillmentType = 'delivery'; // 'delivery' | 'retirada'
-let selectedPayment = 'Pix (Chave Copia e Cola)';
+let selectedPayment = 'Pix';
 const deliveryFee = 5.00;
 const BUONA_WHATSAPP = '555432083933';
 
