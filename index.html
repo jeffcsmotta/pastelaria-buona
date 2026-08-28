@@ -582,10 +582,16 @@
                 <i data-lucide="shopping-bag"></i>
                 <span>Seu Pedido Buona</span>
             </div>
-            <button type="button" class="btn-continue-shopping" onclick="window.closeCart()" aria-label="Continuar Escolhendo">
-                <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
-                <span>Continuar Escolhendo</span>
-            </button>
+            <div class="cart-header-actions">
+                <button type="button" class="btn-clear-cart" id="btn-clear-cart-drawer" onclick="window.clearCart()" title="Limpar todo o pedido" style="display: none;">
+                    <i data-lucide="trash-2"></i>
+                    <span>Limpar</span>
+                </button>
+                <button type="button" class="btn-continue-shopping" onclick="window.closeCart()" aria-label="Continuar Escolhendo">
+                    <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+                    <span>Continuar Escolhendo</span>
+                </button>
+            </div>
         </div>
         
         <!-- Single Unified Scrollable Body -->

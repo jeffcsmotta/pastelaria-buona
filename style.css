@@ -263,10 +263,10 @@ h1, h2, h3, h4, .brand-name {
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
     border-radius: 10px;
-    color: #A1A1AA;
+    color: #64748B;
     cursor: pointer;
     transition: all 0.2s ease;
     user-select: none;
@@ -279,9 +279,9 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-clear-btn:hover {
-    color: #EF4444;
+    color: #DC2626;
     border-color: #EF4444;
-    background: rgba(239, 68, 68, 0.14);
+    background: #FEE2E2;
     transform: scale(1.05);
 }
 
@@ -1066,6 +1066,42 @@ h1, h2, h3, h4, .brand-name {
     height: 20px;
 }
 
+.cart-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-clear-cart {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 9999px;
+    color: #F87171;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.btn-clear-cart i {
+    width: 13px;
+    height: 13px;
+}
+
+.btn-clear-cart:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
 /* CONTINUAR ESCOLHENDO BUTTON - ALWAYS AMBER ORANGE (#F59E0B) TOP RIGHT */
 .btn-continue-shopping {
     display: inline-flex;
@@ -1102,16 +1138,36 @@ h1, h2, h3, h4, .brand-name {
     color: #000000 !important;
 }
 
-/* Single Unified Cart Body (Natural Smooth Scroll) */
+/* Single Unified Cart Body (Natural Smooth Scroll - Zero Nested Scrollbars) */
 .cart-body {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    overflow-x: hidden;
+    padding: 16px 18px;
     background: #111115;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(234, 88, 12, 0.25) transparent;
     -webkit-overflow-scrolling: touch;
+}
+
+.cart-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.cart-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cart-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+}
+
+.cart-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(234, 88, 12, 0.5);
 }
 
 .cart-section {
@@ -1121,17 +1177,21 @@ h1, h2, h3, h4, .brand-name {
 }
 
 .cart-section-title {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     color: #A1A1AA;
     text-transform: uppercase;
 }
 
+/* Expanding Item List (NO inner scrollbar, expands naturally in single scroll body) */
 .cart-items-container {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
 }
 
 .cart-item {
@@ -1141,7 +1201,7 @@ h1, h2, h3, h4, .brand-name {
     background: #18181B;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     transition: all 0.2s ease;
 }
 
@@ -1156,26 +1216,26 @@ h1, h2, h3, h4, .brand-name {
 
 .cart-item-info h4 {
     color: #FFFFFF;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     line-height: 1.25;
 }
 
 .cart-item-info p {
     color: #A1A1AA;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
 }
 
 .cart-item-note-input {
     width: 100%;
-    margin-top: 6px;
-    padding: 5px 8px;
+    margin-top: 4px;
+    padding: 4px 8px;
     background: #0B0B0C;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     color: #FFFFFF;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-family: var(--font-body);
 }
 
@@ -1186,29 +1246,29 @@ h1, h2, h3, h4, .brand-name {
 .cart-item-price {
     color: #10B981 !important;
     font-weight: 800;
-    font-size: 0.86rem;
-    margin-top: 5px;
+    font-size: 0.84rem;
+    margin-top: 4px;
     display: block;
 }
 
 .cart-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     background: rgba(255, 255, 255, 0.05);
-    padding: 3px 6px;
+    padding: 2px 4px;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .cart-qty-btn {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: #FFFFFF;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 800;
     line-height: 1;
     cursor: pointer;
@@ -1227,18 +1287,23 @@ h1, h2, h3, h4, .brand-name {
 
 .cart-qty-num {
     font-weight: 800;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #FFFFFF;
-    min-width: 34px;
+    min-width: 30px;
     text-align: center;
+}
+
+.cart-option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .cart-option-group label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: #A1A1AA;
-    margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -1250,8 +1315,8 @@ h1, h2, h3, h4, .brand-name {
 
 .del-btn, .pay-btn {
     flex: 1;
-    padding: 10px 10px;
-    font-size: 0.8rem;
+    padding: 8px 10px;
+    font-size: 0.78rem;
     font-weight: 700;
     font-family: var(--font-heading);
     background: #18181B;
@@ -1281,13 +1346,13 @@ h1, h2, h3, h4, .brand-name {
 
 .input-dark {
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 10px;
     background: #0B0B0C;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 8px;
     color: #FFFFFF;
     font-family: var(--font-body);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     box-sizing: border-box;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1320,8 +1385,8 @@ h1, h2, h3, h4, .brand-name {
     background: rgba(56, 189, 248, 0.08);
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 8px;
-    padding: 12px;
-    margin-top: 8px;
+    padding: 10px;
+    margin-top: 4px;
 }
 
 .pix-lock-title {
@@ -1330,21 +1395,21 @@ h1, h2, h3, h4, .brand-name {
     gap: 6px;
     color: #38BDF8;
     font-weight: 700;
-    font-size: 0.82rem;
-    margin-bottom: 8px;
+    font-size: 0.78rem;
+    margin-bottom: 6px;
 }
 
 /* COPIAR PIX BUTTON */
 .btn-copy-pix {
     width: 100%;
-    padding: 9px 12px;
+    padding: 8px 10px;
     background: rgba(56, 189, 248, 0.12) !important;
     border: 1px solid rgba(56, 189, 248, 0.4) !important;
     color: #38BDF8 !important;
     font-weight: 800;
     font-family: var(--font-heading);
     border-radius: 6px;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1352,7 +1417,7 @@ h1, h2, h3, h4, .brand-name {
     gap: 6px;
     transition: all 0.25s ease;
     user-select: none;
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
 .btn-copy-pix:hover {
@@ -1371,40 +1436,40 @@ h1, h2, h3, h4, .brand-name {
 .cart-summary {
     background: rgba(255, 255, 255, 0.03);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 12px;
+    padding-top: 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
 }
 
 .summary-line {
     display: flex;
     justify-content: space-between;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #A1A1AA;
 }
 
 .summary-line.total {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: #FFFFFF;
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .summary-line.total #cart-total-price {
     color: #10B981 !important;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 900;
     font-family: var(--font-heading);
     text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
 }
 
 .onira-signature {
-    padding: 12px 0;
+    padding: 8px 0 4px;
     text-align: center;
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     color: #A1A1AA;
 }
 

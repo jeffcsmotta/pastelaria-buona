@@ -715,10 +715,14 @@ function updateCartUI() {
     const allBadges = document.querySelectorAll('.cart-count');
     allBadges.forEach(b => b.innerText = totalQuantity);
 
-    // Header Clear Button
+    // Header & Drawer Clear Buttons
     const clearHeaderBtn = document.getElementById('cart-clear-header');
     if (clearHeaderBtn) {
         clearHeaderBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
+    }
+    const clearDrawerBtn = document.getElementById('btn-clear-cart-drawer');
+    if (clearDrawerBtn) {
+        clearDrawerBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
     }
 
     // Floating Mobile Bar
@@ -925,23 +929,28 @@ window.copyPixKey = copyPixKey;
 // Send Order via WhatsApp (Claem Standard)
 function sendWhatsAppOrder() {
     if (cart.length === 0) {
-        alert('Seu carrinho está vazio! Adicione pelo menos um pastel antes de enviar.');
+        showToast('🥟 Seu carrinho está vazio! Adicione pelo menos um item.');
         return;
     }
 
-    const customerName = customerNameInput ? customerNameInput.value.trim() : '';
-    const customerAddress = customerAddressInput ? customerAddressInput.value.trim() : '';
+    const nameInput = document.getElementById('cust-name');
+    const addressInput = document.getElementById('cust-address');
+    const cashInput = document.getElementById('cash-change-val');
+
+    const customerName = nameInput ? nameInput.value.trim() : '';
+    const customerAddress = addressInput ? addressInput.value.trim() : '';
+    const cashChange = cashInput ? cashInput.value.trim() : '';
 
     if (fulfillmentType === 'delivery' && !customerAddress) {
-        alert('Por favor, informe seu endereço completo para entrega.');
-        if (customerAddressInput) {
-            customerAddressInput.classList.add('input-error');
-            customerAddressInput.focus();
-            customerAddressInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (addressInput) {
+            addressInput.classList.add('input-error');
+            addressInput.focus();
+            addressInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => {
-                customerAddressInput.classList.remove('input-error');
+                addressInput.classList.remove('input-error');
             }, 3500);
         }
+        showToast('📍 Informe seu endereço completo para entrega.');
         return;
     }
 
@@ -949,65 +958,50 @@ function sendWhatsAppOrder() {
     const activeDeliveryFee = fulfillmentType === 'delivery' ? deliveryFee : 0;
     const total = subtotal + activeDeliveryFee;
 
-    let msg = `_pedido via site by Onira.fly_
-
-${fulfillmentType === 'delivery' ? 'Solicitação de Tele-Entrega' : 'Solicitação de Retirada no balcão'}
-
-`;
+    let msg = `_pedido via site by Onira.fly_\n\n${fulfillmentType === 'delivery' ? 'Solicitação de Tele-Entrega' : 'Solicitação de Retirada no balcão'}\n\n`;
 
     cart.forEach(i => {
         const itemSum = (Number(i.price) || 0) * (Number(i.quantity) || 0);
-        msg += `*${i.quantity}x* ${i.title}
-`;
-        if (i.notes) msg += `_Obs: ${i.notes}_
-`;
-        msg += `*R$ ${itemSum.toFixed(2).replace('.', ',')}*
-
-`;
+        msg += `*${i.quantity}x* ${i.title}\n`;
+        if (i.notes) msg += `_Obs: ${i.notes}_\n`;
+        msg += `*R$ ${itemSum.toFixed(2).replace('.', ',')}*\n\n`;
     });
 
-    msg += `*Itens: R$ ${subtotal.toFixed(2).replace('.', ',')}*
-`;
+    msg += `*Itens: R$ ${subtotal.toFixed(2).replace('.', ',')}*\n`;
     if (fulfillmentType === 'delivery') {
-        msg += activeDeliveryFee > 0 ? `Entrega: R$ ${activeDeliveryFee.toFixed(2).replace('.', ',')}
-` : `Entrega a combinar
-`;
-        msg += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*
-`;
+        msg += activeDeliveryFee > 0 ? `Entrega: R$ ${activeDeliveryFee.toFixed(2).replace('.', ',')}\n` : `Entrega a combinar\n`;
+        msg += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
     } else {
-        msg += `*Total: R$ ${subtotal.toFixed(2).replace('.', ',')}*
-`;
+        msg += `Entrega: Retirada no Balcão (Grátis)\n`;
+        msg += `*Total: R$ ${subtotal.toFixed(2).replace('.', ',')}*\n\n`;
     }
-    msg += `
-`;
 
-    if (customerName) msg += `*${customerName}*
-`;
+    if (customerName) msg += `*${customerName}*\n`;
     if (fulfillmentType === 'delivery' && customerAddress) {
-        msg += `${customerAddress}
-`;
+        msg += `${customerAddress}\n`;
     }
 
     const isCash = selectedPayment.toLowerCase().includes('dinheiro');
     const isPix = selectedPayment.toLowerCase().includes('pix');
 
     if (isPix) {
-        msg += `Pagamento em Pix — combinamos a chave por aqui
-`;
+        msg += `Pagamento em Pix — combinamos a chave por aqui\n\n`;
     } else if (isCash) {
-        msg += `Pagamento em dinheiro — ${cashChange ? `troco para R$ ${cashChange}` : 'sem troco'}
-`;
+        msg += `Pagamento em dinheiro — ${cashChange ? `troco para R$ ${cashChange}` : 'sem troco'}\n\n`;
     } else {
-        msg += `Pagamento no cartão — favor levar a maquininha
-`;
+        msg += `Pagamento no cartão — favor levar a maquininha\n\n`;
     }
 
-    msg += `
-_Enviado pelo site da Pastelaria Buona_`;
+    msg += `_Enviado pelo site da Pastelaria Buona_`;
 
     const encoded = encodeURIComponent(msg);
     const url = `https://wa.me/${BUONA_WHATSAPP}?text=${encoded}`;
-    window.open(url, '_blank');
+    
+    // Open in new window with fallback for popup blockers
+    const win = window.open(url, '_blank');
+    if (!win || win.closed || typeof win.closed === 'undefined') {
+        window.location.href = url;
+    }
 }
 window.sendWhatsAppOrder = sendWhatsAppOrder;
 
