@@ -204,6 +204,9 @@
                     <button class="filter-btn active" data-category="todos">
                         <i data-lucide="grid"></i> Todos os Sabores
                     </button>
+                    <button class="filter-btn" data-category="destaques">
+                        <i data-lucide="sparkles"></i> ⭐ Mais Pedidos
+                    </button>
                     <button class="filter-btn" data-category="salgados">
                         <i data-lucide="flame"></i> Pastéis Tradicionais
                     </button>
@@ -586,9 +589,8 @@
                 <span>Seu Pedido Buona</span>
             </div>
             <div class="cart-header-actions">
-                <button type="button" class="btn-clear-cart" id="btn-clear-cart-drawer" onclick="window.clearCart()" title="Limpar todo o pedido" style="display: none;">
+                <button type="button" class="btn-clear-cart" id="btn-clear-cart-drawer" onclick="window.clearCart()" title="Limpar todo o pedido" aria-label="Limpar todo o pedido" style="display: none;">
                     <i data-lucide="trash-2"></i>
-                    <span>Limpar</span>
                 </button>
                 <button type="button" class="btn-continue-shopping" onclick="window.closeCart()" aria-label="Continuar Escolhendo">
                     <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
@@ -645,20 +647,6 @@
                 <!-- Cash Change Box -->
                 <div id="cash-change-box" style="display: none; margin-top: 8px;">
                     <input type="text" id="cash-change-val" class="input-dark" placeholder="Troco para quanto? Ex: R$ 50,00">
-                </div>
-
-                <!-- Pix Lock Info Box -->
-                <div id="pix-lock-box" class="pix-lock-box">
-                    <div class="pix-lock-title">
-                        <i data-lucide="shield-check"></i>
-                        <span>Chave Pix Oficial Buona Pastelaria</span>
-                    </div>
-                    <div style="font-family: monospace; font-size: 0.95rem; color: #FFFFFF; font-weight: 700; margin: 8px 0; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
-                        CNPJ: 30.637.779/0001-11
-                    </div>
-                    <button type="button" class="btn-copy-pix" onclick="window.copyPixKey()" id="btn-copy-pix-key">
-                        <i data-lucide="copy"></i> <span>Copiar Chave Pix</span>
-                    </button>
                 </div>
             </div>
 

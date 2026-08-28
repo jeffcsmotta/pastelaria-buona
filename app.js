@@ -441,10 +441,21 @@ function renderMenu() {
     const grid = document.getElementById('menu-grid');
     if (!grid) return;
 
-    let filtered = MENU_DATA;
+    let filtered = [...MENU_DATA];
 
-    if (currentFilter !== 'todos') {
+    if (currentFilter === 'destaques') {
+        filtered = filtered.filter(item => Boolean(item.badge));
+    } else if (currentFilter !== 'todos') {
         filtered = filtered.filter(item => item.category === currentFilter);
+    } else {
+        // No modo 'todos', prioriza os Mais Pedidos e Destaques no topo do cardápio
+        filtered.sort((a, b) => {
+            const aBadge = Boolean(a.badge);
+            const bBadge = Boolean(b.badge);
+            if (aBadge && !bBadge) return -1;
+            if (!aBadge && bBadge) return 1;
+            return 0;
+        });
     }
 
     if (searchQuery.trim() !== '') {
@@ -475,7 +486,7 @@ function renderMenu() {
         return `
             <div class="menu-card" data-id="${item.id}">
                 <div class="card-img-box" onclick="openItemModal('${item.id}')" style="cursor: pointer;">
-                    <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy">
+                    <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy" onerror="this.src='assets/pastel1.jpg'">
                     ${item.badge ? `<span class="card-badge">${item.badge}</span>` : ''}
                     <div class="card-rating">
                         <i data-lucide="star" style="width: 12px; height: 12px; fill: #FFC107;"></i>
@@ -499,7 +510,7 @@ function renderMenu() {
 
                     <div class="card-bottom">
                         <div class="card-price">
-                            <span class="price-label">${hasSizes ? 'A partir de:' : 'Valor:'}</span>
+                            <span class="price-label">Valor:</span>
                             <span class="price-value" id="price-val-${item.id}">${priceDisplay}</span>
                         </div>
                         <button class="btn-add-item" onclick="quickAddToCart('${item.id}')">
@@ -586,6 +597,7 @@ function openItemModal(itemId) {
 
     updateModalTotalPrice();
     modal.classList.add('active');
+    document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
     if (window.lucide) lucide.createIcons();
 }
@@ -642,6 +654,7 @@ function closeItemModal() {
     const modal = document.getElementById('item-modal');
     if (modal) {
         modal.classList.remove('active');
+        document.body.classList.remove('modal-open');
         document.body.style.overflow = '';
     }
     selectedItemForModal = null;
@@ -693,6 +706,17 @@ function changeQuantity(index, delta) {
     }
 }
 window.changeQuantity = changeQuantity;
+
+// Remove Specific Item from Cart
+function removeFromCart(index) {
+    if (cart[index]) {
+        cart.splice(index, 1);
+        saveCartToStorage();
+        updateCartUI();
+        showToast('🗑️ Item removido do pedido.');
+    }
+}
+window.removeFromCart = removeFromCart;
 
 // Update Item Notes
 function updateItemNotes(index, text) {
@@ -771,7 +795,12 @@ function updateCartUI() {
         return `
         <div class="cart-item">
             <div class="cart-item-info">
-                <h4>${item.title}</h4>
+                <div class="cart-item-top-row">
+                    <h4>${item.title}</h4>
+                    <button type="button" class="cart-item-remove-btn" onclick="removeFromCart(${idx})" title="Remover item" aria-label="Remover item">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
                 <p>R$ ${itemPrice.toFixed(2).replace('.', ',')} un.</p>
                 <input type="text" class="cart-item-note-input" placeholder="Obs: ex. sem orégano, bem frito..." value="${item.notes || ''}" onchange="updateItemNotes(${idx}, this.value)">
                 <span class="cart-item-price">Total: R$ ${itemTotal.toFixed(2).replace('.', ',')}</span>
@@ -792,12 +821,14 @@ function updateCartUI() {
 function openCart() {
     if (cartDrawer) cartDrawer.classList.add('active', 'open');
     if (cartOverlay) cartOverlay.classList.add('active', 'open');
+    document.body.classList.add('drawer-open');
     document.body.style.overflow = 'hidden';
 }
 
 function closeCart() {
     if (cartDrawer) cartDrawer.classList.remove('active', 'open');
     if (cartOverlay) cartOverlay.classList.remove('active', 'open');
+    document.body.classList.remove('drawer-open');
     document.body.style.overflow = 'auto';
 }
 
@@ -833,16 +864,12 @@ function setupCartDrawerListeners() {
         btn.addEventListener('click', () => {
             paymentBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            selectedPayment = btn.dataset.pay || btn.getAttribute('data-pay') || 'Pix (Chave Copia e Cola)';
+            selectedPayment = btn.dataset.pay || btn.getAttribute('data-pay') || 'Pix';
 
             const cashChangeBox = document.getElementById('cash-change-box');
-            const pixInfoBox = document.getElementById('pix-lock-box');
-
             const isCash = selectedPayment.toLowerCase().includes('dinheiro');
-            const isPix = selectedPayment.toLowerCase().includes('pix');
 
             if (cashChangeBox) cashChangeBox.style.display = isCash ? 'block' : 'none';
-            if (pixInfoBox) pixInfoBox.style.display = isPix ? 'block' : 'none';
 
             updateCartUI();
         });
@@ -906,35 +933,6 @@ window.openConfirmation = openConfirmation;
 window.closeConfirmation = closeConfirmation;
 window.clearCart = clearCart;
 window.aplicarLimpeza = aplicarLimpeza;
-
-// Copy Pix Key with Dynamic Visual Feedback
-function copyPixKey() {
-    const pixKey = CLIENT_CONFIG.pixKey || '30.637.779/0001-11';
-    const btn = document.getElementById('btn-copy-pix-key');
-
-    const handleSuccess = () => {
-        if (btn) {
-            btn.classList.add('copied');
-            btn.innerHTML = '<i data-lucide="check"></i> <span>✓ Chave Pix Copiada!</span>';
-            if (window.lucide) lucide.createIcons();
-            setTimeout(() => {
-                btn.classList.remove('copied');
-                btn.innerHTML = '<i data-lucide="copy"></i> <span>Copiar Chave Pix</span>';
-                if (window.lucide) lucide.createIcons();
-            }, 2500);
-        }
-        showToast('🔑 Chave Pix (CNPJ) copiada com sucesso!');
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(pixKey).then(handleSuccess).catch(() => {
-            prompt('Copie a chave Pix:', pixKey);
-        });
-    } else {
-        prompt('Copie a chave Pix:', pixKey);
-    }
-}
-window.copyPixKey = copyPixKey;
 
 // Send Order via WhatsApp (Claem Standard)
 function sendWhatsAppOrder() {
