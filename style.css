@@ -1174,6 +1174,10 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex-shrink: 0;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
 }
 
 .cart-section-title {
@@ -1189,9 +1193,13 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex-shrink: 0;
     overflow: visible !important;
+    overflow-y: visible !important;
+    overflow-x: visible !important;
     height: auto !important;
     max-height: none !important;
+    min-height: auto !important;
 }
 
 .cart-item {
@@ -1203,6 +1211,8 @@ h1, h2, h3, h4, .brand-name {
     border-radius: 12px;
     padding: 10px 12px;
     transition: all 0.2s ease;
+    flex-shrink: 0;
+    overflow: visible;
 }
 
 .cart-item:hover {
@@ -1212,6 +1222,7 @@ h1, h2, h3, h4, .brand-name {
 .cart-item-info {
     flex: 1;
     padding-right: 10px;
+    overflow: visible;
 }
 
 .cart-item-info h4 {
@@ -1259,6 +1270,7 @@ h1, h2, h3, h4, .brand-name {
     padding: 2px 4px;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
 }
 
 .cart-qty-btn {
@@ -1297,6 +1309,7 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .cart-option-group label {
@@ -1311,6 +1324,7 @@ h1, h2, h3, h4, .brand-name {
 .delivery-toggle, .payment-toggle {
     display: flex;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .del-btn, .pay-btn {
@@ -1355,6 +1369,7 @@ h1, h2, h3, h4, .brand-name {
     font-size: 0.82rem;
     box-sizing: border-box;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
 }
 
 .input-dark:focus {
@@ -1387,6 +1402,7 @@ h1, h2, h3, h4, .brand-name {
     border-radius: 8px;
     padding: 10px;
     margin-top: 4px;
+    flex-shrink: 0;
 }
 
 .pix-lock-title {
@@ -1418,6 +1434,7 @@ h1, h2, h3, h4, .brand-name {
     transition: all 0.25s ease;
     user-select: none;
     margin-top: 4px;
+    flex-shrink: 0;
 }
 
 .btn-copy-pix:hover {
@@ -1440,6 +1457,7 @@ h1, h2, h3, h4, .brand-name {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    flex-shrink: 0;
 }
 
 .summary-line {
@@ -1466,11 +1484,16 @@ h1, h2, h3, h4, .brand-name {
     text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
 }
 
+.btn-whatsapp {
+    flex-shrink: 0;
+}
+
 .onira-signature {
     padding: 8px 0 4px;
     text-align: center;
     font-size: 0.72rem;
     color: #A1A1AA;
+    flex-shrink: 0;
 }
 
 .onira-signature strong {
