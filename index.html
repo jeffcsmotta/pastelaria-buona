@@ -293,15 +293,20 @@
     <!-- 4. SPECIAL UPSELL BANNER (DARK CONTAINER) -->
     <section class="section" style="background: #0D0D10; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 50px 0;">
         <div class="container">
-            <div style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.16) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1px solid rgba(234, 88, 12, 0.4); border-radius: 24px; padding: 32px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
-                <div style="max-width: 620px;">
-                    <span class="card-badge" style="position: static; display: inline-block; margin-bottom: 12px; background: #EA580C; color: #FFFFFF; font-weight: 700;">⚡ UPSELL EXCLUSIVO DO SITE</span>
-                    <h3 style="font-size: 1.65rem; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; font-family: var(--font-heading);">Que tal sobremesa? + 4 Mini Pastéis Doces por apenas R$ 6,00</h3>
-                    <p style="color: #CBD5E1; font-size: 0.92rem; line-height: 1.6;">Adicione 4 mini pastéis doces crocantes e quentinhos (Nutella com Morango e Romeu & Julieta) no seu pedido por uma condição imperdível de apenas <strong>R$ 6,00 adicionais</strong>.</p>
+            <div style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.16) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid rgba(234, 88, 12, 0.45); border-radius: 24px; padding: 28px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; max-width: 780px;">
+                    <div style="width: 170px; height: 130px; border-radius: 16px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(234, 88, 12, 0.5); box-shadow: 0 10px 25px rgba(0,0,0,0.6);">
+                        <img src="assets/pastel_upsell_doces.jpg" alt="Mini Pastéis Doces de Chocolate com Morango" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div style="flex: 1; min-width: 260px;">
+                        <span class="card-badge" style="position: static; display: inline-block; margin-bottom: 8px; background: #EA580C; color: #FFFFFF; font-weight: 700; font-size: 0.72rem; padding: 3px 10px;">⚡ UPSELL EXCLUSIVO DO SITE</span>
+                        <h3 style="font-size: 1.55rem; font-weight: 800; color: #FFFFFF; margin-bottom: 6px; font-family: var(--font-heading); line-height: 1.25;">Que tal sobremesa? + 4 Mini Pastéis Doces por R$ 6,00</h3>
+                        <p style="color: #CBD5E1; font-size: 0.88rem; line-height: 1.5;">Adicione 4 mini pastéis crocantes recheados com chocolate cremoso e morangos frescos no seu pedido por uma condição exclusiva de apenas <strong>R$ 6,00 adicionais</strong>.</p>
+                    </div>
                 </div>
-                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-                    <div style="font-size: 1.5rem; font-weight: 800; color: #10B981; font-family: var(--font-heading);">+ R$ 6,00</div>
-                    <button class="btn btn-primary" onclick="quickAddToCart('upsell_doces')" style="padding: 12px 24px; font-size: 0.95rem;">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto;">
+                    <div style="font-size: 1.55rem; font-weight: 900; color: #10B981; font-family: var(--font-heading);">+ R$ 6,00</div>
+                    <button class="btn btn-primary" onclick="quickAddToCart('upsell_doces')" style="padding: 12px 24px; font-size: 0.95rem; white-space: nowrap;">
                         <i data-lucide="plus-circle"></i> + Adicionar Sobremesa
                     </button>
                 </div>

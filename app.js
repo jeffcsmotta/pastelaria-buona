@@ -27,6 +27,7 @@ const PASTEL_IMGS = {
     carne: 'assets/pastel_carne.png',
     queijo: 'assets/pastel_queijo.png',
     doce: 'assets/pastel_doce.png',
+    upsellDoces: 'assets/pastel_upsell_doces.jpg',
     fritas: 'assets/fritas.jpg',
     empanadas: 'assets/empanadas.jpeg',
     cesto: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
@@ -253,7 +254,7 @@ const MENU_DATA = [
         category: 'doces',
         description: '4 mini pastéis quentinhos e crocantes (2 de Nutella c/ Morango e 2 de Romeu & Julieta) como sobremesa especial do seu pedido.',
         badge: '⚡ Oferta +R$ 6,00',
-        image: PASTEL_IMGS.doce,
+        image: PASTEL_IMGS.upsellDoces,
         rating: '5.0',
         hasSizes: false,
         price: 6.00
