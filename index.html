@@ -290,18 +290,19 @@
         </div>
     </section>
 
-    <!-- 4. SPECIAL HIGHLIGHT BANNER (DARK CONTAINER) -->
-    <section class="section" style="background: #0D0D10; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 60px 0;">
+    <!-- 4. SPECIAL UPSELL BANNER (DARK CONTAINER) -->
+    <section class="section" style="background: #0D0D10; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 50px 0;">
         <div class="container">
-            <div style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.15) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(234, 88, 12, 0.35); border-radius: 24px; padding: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
-                <div style="max-width: 600px;">
-                    <span class="card-badge" style="position: static; display: inline-block; margin-bottom: 12px; background: #EA580C; color: #FFFFFF;">COMBO CAMPEÃO DO CENTRO</span>
-                    <h3 style="font-size: 1.8rem; font-weight: 900; color: #FFFFFF; margin-bottom: 8px;">Cesto Misto (12 Unid) + Caldo de Cana Geladinho</h3>
-                    <p style="color: #D4D4D8; font-size: 0.95rem; line-height: 1.6;">Perfeito para compartilhar com amigos ou família! 12 mini pastéis crocantes nos sabores carne, queijo, frango e chocolate com caldo de cana moído na hora.</p>
+            <div style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.16) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1px solid rgba(234, 88, 12, 0.4); border-radius: 24px; padding: 32px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
+                <div style="max-width: 620px;">
+                    <span class="card-badge" style="position: static; display: inline-block; margin-bottom: 12px; background: #EA580C; color: #FFFFFF; font-weight: 700;">⚡ UPSELL EXCLUSIVO DO SITE</span>
+                    <h3 style="font-size: 1.65rem; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; font-family: var(--font-heading);">Que tal sobremesa? + 4 Mini Pastéis Doces por apenas R$ 6,00</h3>
+                    <p style="color: #CBD5E1; font-size: 0.92rem; line-height: 1.6;">Adicione 4 mini pastéis doces crocantes e quentinhos (Nutella com Morango e Romeu & Julieta) no seu pedido por uma condição imperdível de apenas <strong>R$ 6,00 adicionais</strong>.</p>
                 </div>
-                <div>
-                    <button class="btn btn-primary" onclick="quickAddToCart('bpo1')" style="padding: 14px 28px; font-size: 1.05rem;">
-                        <i data-lucide="plus-circle"></i> Adicionar Combo ao Pedido
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                    <div style="font-size: 1.5rem; font-weight: 800; color: #10B981; font-family: var(--font-heading);">+ R$ 6,00</div>
+                    <button class="btn btn-primary" onclick="quickAddToCart('upsell_doces')" style="padding: 12px 24px; font-size: 0.95rem;">
+                        <i data-lucide="plus-circle"></i> + Adicionar Sobremesa
                     </button>
                 </div>
             </div>
@@ -504,13 +505,13 @@
             <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; text-align: center; font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>© 2026 Buona Pastelaria Artesanal. Todos os direitos reservados.</div>
                 <div>
-                    Tecnologia por <a href="https://oniralabs.com.br" target="_blank" style="color: #F59E0B; font-weight: 800; text-decoration: none;">Onira Labs</a> • Canal Onira Flow
+                    Tecnologia por <a href="https://oniralabs.com.br" target="_blank" style="color: #F59E0B; font-weight: 800; text-decoration: none;">Onira Labs</a> • Canal Onira.fly
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- FLOATING ONIRA PROPOSAL WIDGET (MASTER TEMPLATE COMPONENT) -->
+    <!-- FLOATING ONIRA PROPOSAL WIDGET (RETRÁTIL & TRANSPARENTE AO SCROLL) -->
     <div class="onira-cta" id="onira-cta">
         <a class="onira-cta-link" href="proposta.html" rel="nofollow">
             <img src="assets/jeff-avatar.webp" alt="Jefferson Motta, Onira Labs" class="onira-cta-avatar" width="40" height="40">
@@ -519,28 +520,32 @@
                 <span class="onira-cta-call">Saiba como funciona meu trabalho →</span>
             </span>
         </a>
-        <button type="button" class="onira-cta-close" id="onira-cta-close" aria-label="Dispensar convite">
-            <i data-lucide="x"></i>
+        <button type="button" class="onira-cta-close" id="onira-cta-close" aria-label="Recolher convite" title="Recolher">
+            <i data-lucide="chevron-right"></i>
         </button>
+        <a class="onira-cta-collapsed-pill" href="proposta.html" id="onira-cta-collapsed" aria-label="Ver Proposta">
+            <i data-lucide="sparkles"></i>
+            <span>Compre esse site</span>
+        </a>
     </div>
 
     <!-- STICKY FLOATING MOBILE ORDER BAR -->
-    <div id="floating-cart-bar" class="floating-order-bar" onclick="window.openCart()">
+    <div id="cart-floating-bar" class="cart-floating-bar" onclick="window.openCart()">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 38px; height: 38px; background: rgba(15,23,42,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #EA580C;">
-                <i data-lucide="shopping-bag" style="width: 20px; height: 20px;"></i>
+            <div style="width: 36px; height: 36px; background: rgba(15,23,42,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #EA580C;">
+                <i data-lucide="shopping-bag" style="width: 18px; height: 18px;"></i>
             </div>
             <div>
-                <div style="font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Ver Pedido</div>
-                <div id="floating-cart-count" style="font-size: 0.95rem; font-weight: 800;">0 itens</div>
+                <div style="font-size: 0.72rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Ver Pedido</div>
+                <div id="floating-cart-count" style="font-size: 0.92rem; font-weight: 800;">0 itens</div>
             </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <button type="button" class="cart-clear-btn-floating" id="cart-clear-floating" onclick="event.stopPropagation(); window.clearCart();" title="Limpar pedido" aria-label="Limpar pedido">
                 <i data-lucide="trash-2"></i>
             </button>
-            <div id="floating-cart-total" style="font-size: 1.15rem; font-weight: 900; font-family: 'Outfit', sans-serif;">R$ 0,00</div>
-            <i data-lucide="chevron-right" style="width: 20px; height: 20px;"></i>
+            <div id="floating-cart-total" style="font-size: 1.1rem; font-weight: 900; font-family: var(--font-heading);">R$ 0,00</div>
+            <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
         </div>
     </div>
 

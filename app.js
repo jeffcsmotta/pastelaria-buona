@@ -247,6 +247,17 @@ const MENU_DATA = [
         hasSizes: true,
         prices: { P: 15.90, G: 21.90 }
     },
+    {
+        id: 'upsell_doces',
+        title: '+ 4 Mini Pastéis Doces (Sobremesa)',
+        category: 'doces',
+        description: '4 mini pastéis quentinhos e crocantes (2 de Nutella c/ Morango e 2 de Romeu & Julieta) como sobremesa especial do seu pedido.',
+        badge: '⚡ Oferta +R$ 6,00',
+        image: PASTEL_IMGS.doce,
+        rating: '5.0',
+        hasSizes: false,
+        price: 6.00
+    },
 
     // PORÇÕES & PETISCOS
     {
@@ -753,7 +764,7 @@ function updateCartUI() {
     }
 
     // Floating Mobile Bar
-    const floatingCart = document.getElementById('floating-cart-bar');
+    const floatingCart = document.getElementById('cart-floating-bar') || document.getElementById('floating-cart-bar');
     const floatingCount = document.getElementById('floating-cart-count');
     const floatingTotal = document.getElementById('floating-cart-total');
 
@@ -1092,38 +1103,45 @@ function setupFilters() {
 }
 
 /* ==========================================================================
-   CONVITE FLUTUANTE DA ONIRA LABS (MASTER TEMPLATE FUNCTION)
+   CONVITE FLUTUANTE DA ONIRA LABS (RETRÁTIL & TRANSPARENTE AO SCROLL)
    ========================================================================== */
 function setupOniraCta() {
     const cta = document.getElementById('onira-cta');
     const fechar = document.getElementById('onira-cta-close');
-    if (!cta || !fechar) return;
+    if (!cta) return;
 
-    const CHAVE = 'buona_cta_onira';
-    if (localStorage.getItem(CHAVE) === 'dispensado') return;
+    // Limpa chave antiga se houver
+    localStorage.removeItem('buona_cta_onira');
 
-    fechar.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        cta.style.display = 'none';
-        localStorage.setItem(CHAVE, 'dispensado');
-    });
-
-    let mostrado = false;
-    function talvezMostrar() {
-        if (mostrado || window.scrollY < 300) return;
-        mostrado = true;
-        cta.style.display = 'flex';
-        if (window.lucide) lucide.createIcons();
-        window.removeEventListener('scroll', talvezMostrar);
+    const CHAVE_COLAPSO = 'buona_cta_collapsed';
+    if (localStorage.getItem(CHAVE_COLAPSO) === '1') {
+        cta.classList.add('collapsed');
     }
 
-    window.addEventListener('scroll', talvezMostrar, { passive: true });
-    
-    setTimeout(() => {
-        if (!mostrado && window.scrollY > 250) {
-            talvezMostrar();
-        }
-    }, 1200);
+    if (fechar) {
+        fechar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            cta.classList.toggle('collapsed');
+            if (cta.classList.contains('collapsed')) {
+                localStorage.setItem(CHAVE_COLAPSO, '1');
+            } else {
+                localStorage.removeItem(CHAVE_COLAPSO);
+            }
+            if (window.lucide) lucide.createIcons();
+        });
+    }
+
+    // Transparência inteligente enquanto o usuário rola a página
+    let scrollTimer = null;
+    window.addEventListener('scroll', () => {
+        cta.classList.add('scrolling');
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            cta.classList.remove('scrolling');
+        }, 500);
+    }, { passive: true });
+
+    if (window.lucide) lucide.createIcons();
 }
 
