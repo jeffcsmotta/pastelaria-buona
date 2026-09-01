@@ -1,1148 +1,1109 @@
-/* ==========================================================================
-   BUONA PASTELARIA ARTESANAL - LOGIC & APPLICATION ENGINE
-   Rua Bento Gonçalves, 880 (esq. Mário Pezzi) • Centro, Caxias do Sul - RS
-   ========================================================================== */
+/**
+ * Buona Pastelaria - Caxias do Sul - RS
+ * Cardápio Digital & Sistema de Pedidos Direto no WhatsApp
+ * Powered by Onira Labs - Design System Master v2
+ */
 
-// Client Business Configuration (Official Telefone/WhatsApp: (54) 3208-3933)
-const CLIENT_CONFIG = {
-    name: 'Buona Pastelaria Artesanal',
-    phoneFormatted: '(54) 3208-3933',
-    whatsappNumber: '555432083933',
-    address: 'Rua Bento Gonçalves, 880 (esq. com Rua Ver. Mário Pezzi) - Centro, Caxias do Sul - RS',
-    deliveryFee: 5.00,
-    hours: {
-        // 0: Domingo, 1: Segunda, 2: Terça, 3: Quarta, 4: Quinta, 5: Sexta, 6: Sábado
-        0: { open: 16, close: 22, name: 'Domingo' },
-        1: { open: 11, close: 22, name: 'Segunda-feira' },
-        2: { open: 11, close: 22, name: 'Terça-feira' },
-        3: { open: 11, close: 22, name: 'Quarta-feira' },
-        4: { open: 11, close: 22, name: 'Quinta-feira' },
-        5: { open: 11, close: 23, name: 'Sexta-feira' },
-        6: { open: 11, close: 23, name: 'Sábado' }
-    }
-};
+const WHATSAPP_PHONE = '555432083933';
+const CATALOG_STORAGE_KEY = 'buona_catalog_v20260901_master';
 
-// Local Custom High-Res Assets & Curated Beverage Imagery
-const PASTEL_IMGS = {
-    carne: 'assets/pastel_carne.png',
-    queijo: 'assets/pastel_queijo.png',
-    doce: 'assets/pastel_doce.png',
-    upsellDoces: 'assets/pastel_upsell_doces.jpg',
-    fritas: 'assets/fritas.jpg',
-    empanadas: 'assets/empanadas.jpeg',
-    cesto: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
-    cebola: 'https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=800&q=80',
-    camarao: 'https://images.unsplash.com/photo-1559742811-822863646603?auto=format&fit=crop&w=800&q=80',
-    cana: 'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=800&q=80',
-    cocaLata: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80',
-    guaranaLata: 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=800&q=80',
-    coca2L: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=800&q=80',
-    cerveja: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=800&q=80'
-};
+// Taxas de Entrega por Bairro em Caxias do Sul
+const DELIVERY_ZONES = [
+    { neighborhood: 'Centro (Bairro da Casa)', fee: 8.00, time: '25-40 min' },
+    { neighborhood: 'Pio X / São Pelegrino', fee: 9.00, time: '30-45 min' },
+    { neighborhood: 'Exposição / Lourdes', fee: 9.00, time: '30-45 min' },
+    { neighborhood: 'Panazzolo / Rio Branco', fee: 10.00, time: '30-45 min' },
+    { neighborhood: 'Cinquentenário', fee: 11.00, time: '35-50 min' },
+    { neighborhood: 'Bela Vista / Cruzeiro', fee: 12.00, time: '35-50 min' },
+    { neighborhood: 'Villagio Caxias / Sanvitto', fee: 12.00, time: '35-50 min' },
+    { neighborhood: 'Santa Catarina / Universitário', fee: 13.00, time: '40-55 min' },
+    { neighborhood: 'Ana Rech / Forqueta', fee: 20.00, time: '50-70 min' },
+    { neighborhood: 'Outro Bairro (Caxias do Sul)', fee: 14.00, time: '40-60 min' }
+];
 
-// Menu Database Transcribed
-const MENU_DATA = [
-    // PASTÉIS SALGADOS TRADICIONAIS
+// Catálogo Oficial da Buona Pastelaria
+const DEFAULT_PRODUCTS = [
+    // --- MAIS PEDIDOS / DESTAQUES ---
     {
-        id: 'bp1',
-        title: 'Pastel de Carne com Ovo',
-        category: 'salgados',
-        description: 'Carne bovina de primeira moída e temperada na casa, pedaços de ovo cozido e orégano em massa crocante e sequinha.',
-        badge: 'Mais Pedido',
-        image: PASTEL_IMGS.carne,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
+        id: "buona-001",
+        name: "Pastel Buona Supremo",
+        category: "destaques",
+        group: "Mais Vendidos",
+        desc: "Carne de primeira moída e refogada, queijo mussarela derretido, cubos de bacon crocante, ovo cozido, azeitonas fatiadas e orégano.",
+        badge: "Campeão de Vendas ⭐",
+        rating: "5.0",
+        img: "assets/pastel_carne.png",
+        price: 22.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm • Farto)", extra: 0 },
+                { name: "Grande (30cm • Gigante)", extra: 8.00 }
+            ],
+            addons: [
+                { name: "Bacon Crocante Extra", price: 4.50 },
+                { name: "Catupiry Original", price: 5.00 },
+                { name: "Cheddar Cremoso", price: 4.50 }
+            ]
+        }
     },
     {
-        id: 'bp2',
-        title: 'Pastel de Carne com Muçarela',
-        category: 'salgados',
-        description: 'Carne moída farta e suculenta combinada com generosa camada de queijo muçarela derretido estalando de quente.',
-        badge: 'Favorito',
-        image: PASTEL_IMGS.carne,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
+        id: "buona-002",
+        name: "Pastel Quatro Queijos Buona",
+        category: "destaques",
+        group: "Mais Vendidos",
+        desc: "Fusão cremosa e irresistível de Queijo Mussarela, Provolone defumado, Catupiry original e Queijo Parmesão da Serra.",
+        badge: "Ultra Cremoso 🧀",
+        rating: "4.9",
+        img: "assets/pastel_queijo.png",
+        price: 21.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 8.00 }
+            ],
+            addons: [
+                { name: "Bacon em Cubos", price: 4.50 },
+                { name: "Alho Tostado", price: 3.00 }
+            ]
+        }
     },
     {
-        id: 'bp3',
-        title: 'Pastel de Presunto e Queijo',
-        category: 'salgados',
-        description: 'Clássico presunto selecionado com muçarela farta e orégano em massa dourada e pururuca.',
-        image: PASTEL_IMGS.queijo,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bp4',
-        title: 'Pastel de Queijo Muçarela Especial',
-        category: 'salgados',
-        description: 'Abundância de queijo muçarela derretido puxando fios, orégano selecionado e massa artesanal crocante.',
-        badge: 'Clássico',
-        image: PASTEL_IMGS.queijo,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bp5',
-        title: 'Pastel de Frango com Catupiry',
-        category: 'salgados',
-        description: 'Peito de frango desfiado suculento e bem temperado com Catupiry original cremoso e cheiro-verde.',
-        badge: 'Top Vendas',
-        image: PASTEL_IMGS.queijo,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 13.90, G: 18.90 }
-    },
-    {
-        id: 'bp6',
-        title: 'Pastel de Pizza Especial',
-        category: 'salgados',
-        description: 'Muçarela especial, presunto fatiado, rodelas de tomate fresco e toque especial de orégano da serra.',
-        image: PASTEL_IMGS.queijo,
-        rating: '4.8',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bp7',
-        title: 'Pastel de Calabresa com Queijo',
-        category: 'salgados',
-        description: 'Linguiça calabresa defumada moída com muçarela derretida, cebola suave e temperos artesanais.',
-        image: PASTEL_IMGS.carne,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bp8',
-        title: 'Pastel de Palmito com Muçarela',
-        category: 'salgados',
-        description: 'Palmito macio em rodelas com muçarela farta e orégano em massa crocante e levinha.',
-        image: PASTEL_IMGS.queijo,
-        rating: '4.8',
-        hasSizes: true,
-        prices: { P: 13.90, G: 18.90 }
+        id: "buona-003",
+        name: "Pastel de Filé com Queijo & Gorgonzola",
+        category: "especiais",
+        group: "Mais Vendidos",
+        desc: "Tiras macias de filé mignon na chapa, queijo mussarela, gorgonzola cremoso e cebola caramelizada.",
+        badge: "Gourmet Especial 🥩",
+        rating: "5.0",
+        img: "assets/pastel1.jpg",
+        price: 26.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 10.00 }
+            ]
+        }
     },
 
-    // PASTÉIS GOURMET & ESPECIAIS DA CASA
+    // --- SALGADOS TRADICIONAIS ---
     {
-        id: 'bg1',
-        title: 'Pastel Buona Supremo',
-        category: 'especiais',
-        description: 'A joia da casa: carne moída nobre, bacon crocante em cubos, cheddar cremoso, ovo cozido picado e azeitonas pretas.',
-        badge: 'Exclusivo Buona',
-        image: PASTEL_IMGS.carne,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 16.90, G: 22.90 }
+        id: "buona-004",
+        name: "Pastel de Carne com Queijo",
+        category: "salgados",
+        group: "Salgados",
+        desc: "Carne bovina de primeira temperada com tempero verde caseiro e queijo mussarela derretido.",
+        badge: "Clássico 🥩",
+        rating: "4.9",
+        img: "assets/pastel_carne.png",
+        price: 18.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 7.00 }
+            ],
+            addons: [
+                { name: "Ovo Cozido", price: 3.00 },
+                { name: "Azeitonas Extras", price: 2.50 }
+            ]
+        }
     },
     {
-        id: 'bg2',
-        title: 'Pastel Quatro Queijos da Serra',
-        category: 'especiais',
-        description: 'Harmoniosa combinação de Muçarela de Caxias, Provolone defumado, Parmesão ralado e Catupiry genuíno.',
-        badge: 'Gourmet',
-        image: PASTEL_IMGS.queijo,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 15.90, G: 21.90 }
+        id: "buona-005",
+        name: "Pastel de Frango com Catupiry",
+        category: "salgados",
+        group: "Salgados",
+        desc: "Peito de frango desfiado suculento com Catupiry legítimo, milho verde e orégano.",
+        badge: "Favorito 🍗",
+        rating: "4.9",
+        img: "assets/pastel2.jpg",
+        price: 19.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 7.00 }
+            ]
+        }
     },
     {
-        id: 'bg3',
-        title: 'Pastel Gaúcho Campeiro',
-        category: 'especiais',
-        description: 'Carne de costela desfiada e cozida lentamente na cerveja preta, muçarela, bacon e cebola caramelizada.',
-        badge: 'Especial Serra',
-        image: PASTEL_IMGS.carne,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 16.90, G: 22.90 }
+        id: "buona-006",
+        name: "Pastel de Pizza Tradicional",
+        category: "salgados",
+        group: "Salgados",
+        desc: "Queijo mussarela derretido, presunto nobre fatiado, tomate fresco em cubos e orégano chileno.",
+        badge: "Pizza 🍕",
+        rating: "4.8",
+        img: "assets/pastel_queijo.png",
+        price: 17.50,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 7.00 }
+            ]
+        }
     },
     {
-        id: 'bg4',
-        title: 'Pastel Strogonoff de Filé com Champignon',
-        category: 'especiais',
-        description: 'Cubos macios de carne bovina ao molho de strogonoff caseiro, champignon fatiado, muçarela e batata palha fininha.',
-        image: PASTEL_IMGS.carne,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 16.90, G: 22.90 }
+        id: "buona-007",
+        name: "Pastel de Palmito com Queijo",
+        category: "salgados",
+        group: "Salgados",
+        desc: "Palmito nobre em rodelas macias, queijo mussarela derretido, azeitonas e tempero verde.",
+        badge: "Vegetariano 🌱",
+        rating: "4.8",
+        img: "assets/pastel3.jpg",
+        price: 19.50,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 7.00 }
+            ]
+        }
     },
     {
-        id: 'bg5',
-        title: 'Pastel de Camarão Cremoso ao Catupiry',
-        category: 'especiais',
-        description: 'Camarões selecionados refogados no azeite de oliva e ervas finas com generosa camada de Catupiry original.',
-        badge: 'Premium',
-        image: PASTEL_IMGS.camarao,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 19.90, G: 26.90 }
-    },
-    {
-        id: 'bg6',
-        title: 'Pastel Nordestino com Queijo Coalho',
-        category: 'especiais',
-        description: 'Carne seca desfiada e dessalgada artesanalmente com queijo coalho tostado e requeijão cremoso.',
-        image: PASTEL_IMGS.carne,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 16.90, G: 22.90 }
-    },
-
-    // PASTÉIS DOCES
-    {
-        id: 'bd1',
-        title: 'Pastel de Chocolate com Morango',
-        category: 'doces',
-        description: 'Abundante recheio de chocolate nobre ao leite derretido com lâminas de morangos frescos picados na hora.',
-        badge: 'Mais Pedido Doce',
-        image: PASTEL_IMGS.doce,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 13.90, G: 18.90 }
-    },
-    {
-        id: 'bd2',
-        title: 'Pastel Dois Amores Nobre',
-        category: 'doces',
-        description: 'O encontro perfeito de brigadeiro de chocolate preto artesanal com chocolate branco cremoso.',
-        badge: 'Favorito',
-        image: PASTEL_IMGS.doce,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 13.90, G: 18.90 }
-    },
-    {
-        id: 'bd3',
-        title: 'Pastel de Banana com Canela e Doce de Leite',
-        category: 'doces',
-        description: 'Bananas fatiadas caramelizadas, canela em pó perfumada, doce de leite caseiro e muçarela derretida.',
-        image: PASTEL_IMGS.doce,
-        rating: '4.9',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bd4',
-        title: 'Pastel Romeu & Julieta da Serra',
-        category: 'doces',
-        description: 'Tradicional combinação gaúcha de queijo muçarela farto e quente com goiabada cascão cremosa derretida.',
-        image: PASTEL_IMGS.doce,
-        rating: '4.8',
-        hasSizes: true,
-        prices: { P: 12.90, G: 17.90 }
-    },
-    {
-        id: 'bd5',
-        title: 'Pastel de Nutella com M&Ms Crocantes',
-        category: 'doces',
-        description: 'Nutella original cremosa abundante com confeitos crocantes de chocolate M&M coloridos.',
-        badge: 'Delícia Kids',
-        image: PASTEL_IMGS.doce,
-        rating: '5.0',
-        hasSizes: true,
-        prices: { P: 15.90, G: 21.90 }
-    },
-    {
-        id: 'upsell_doces',
-        title: '+ 4 Mini Pastéis Doces (Sobremesa)',
-        category: 'doces',
-        description: '4 mini pastéis quentinhos e crocantes (2 de Nutella c/ Morango e 2 de Romeu & Julieta) como sobremesa especial do seu pedido.',
-        badge: '⚡ Oferta +R$ 6,00',
-        image: PASTEL_IMGS.upsellDoces,
-        rating: '5.0',
-        hasSizes: false,
-        price: 6.00
+        id: "buona-008",
+        name: "Pastel de Calabresa com Queijo & Cebola",
+        category: "salgados",
+        group: "Salgados",
+        desc: "Calabresa defumada moída, queijo mussarela, cebola chapeada e orégano.",
+        badge: "Defumado 🔥",
+        rating: "4.9",
+        img: "assets/pastel1.jpg",
+        price: 18.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 7.00 }
+            ]
+        }
     },
 
-    // PORÇÕES & PETISCOS
+    // --- ESPECIAIS & GOURMET ---
     {
-        id: 'bpo1',
-        title: 'Cesto de Mini Pastéis Mistos (12 unid)',
-        category: 'porcoes',
-        description: '12 mini pastéis crocantes nos sabores: carne, queijo, frango c/ catupiry e chocolate. Acompanha molho de alho da casa.',
-        badge: 'Para Compartilhar',
-        image: PASTEL_IMGS.cesto,
-        rating: '5.0',
-        hasSizes: false,
-        price: 29.90
+        id: "buona-009",
+        name: "Pastel Costela Desfiada 12h com Queijo Colonial",
+        category: "especiais",
+        group: "Especiais",
+        desc: "Costela gaúcha assada lentamente, desfiada com temperos coloniais e queijo da Serra Gaúcha.",
+        badge: "Costela 12h 🍖",
+        rating: "5.0",
+        img: "assets/pastel1.jpg",
+        price: 25.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 9.00 }
+            ]
+        }
     },
     {
-        id: 'bpo2',
-        title: 'Batata Frita Especial com Queijo e Bacon',
-        category: 'porcoes',
-        description: '500g de batata frita super crocante e dourada coberta com muçarela derretida e cubos de bacon crocante.',
-        badge: 'Crocante',
-        image: PASTEL_IMGS.fritas,
-        rating: '4.9',
-        hasSizes: false,
-        price: 26.90
-    },
-    {
-        id: 'bpo3',
-        title: 'Anéis de Cebola Onion Rings (12 unid)',
-        category: 'porcoes',
-        description: 'Cebolas selecionadas empanadas com crosta ultra crocante e sequinha. Acompanha molho rosé.',
-        image: PASTEL_IMGS.cebola,
-        rating: '4.8',
-        hasSizes: false,
-        price: 21.90
+        id: "buona-010",
+        name: "Pastel de Camarão com Catupiry",
+        category: "especiais",
+        group: "Especiais",
+        desc: "Camarões selecionados refogados no azeite, alho e ervas finas, envolvidos em Catupiry cremoso.",
+        badge: "Frutos do Mar 🦐",
+        rating: "5.0",
+        img: "assets/pastel3.jpg",
+        price: 29.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 11.00 }
+            ]
+        }
     },
 
-    // BEBIDAS & CALDO DE CANA
+    // --- DOCES & SOBREMESAS ---
     {
-        id: 'bb1',
-        title: 'Caldo de Cana Natural Geladinho (500ml)',
-        category: 'bebidas',
-        description: 'Garapa fresquinha moída na hora, servida estupidamente gelada.',
-        badge: 'Tradição',
-        image: PASTEL_IMGS.cana,
-        rating: '5.0',
-        hasSizes: false,
-        price: 9.00
+        id: "buona-011",
+        name: "Pastel de Nutella com Morango Fresco",
+        category: "doces",
+        group: "Doces",
+        desc: "Nutella pura e farta com fatias de morangos frescos selecionados dentro da massa crocante açucarada.",
+        badge: "Campeão Doce 🍓",
+        rating: "5.0",
+        img: "assets/pastel_doce.png",
+        price: 21.00,
+        hasAdicionais: true,
+        options: {
+            sizes: [
+                { name: "Médio (20cm)", extra: 0 },
+                { name: "Grande (30cm)", extra: 8.00 }
+            ]
+        }
     },
     {
-        id: 'bb2',
-        title: 'Caldo de Cana c/ Limão ou Abacaxi (500ml)',
-        category: 'bebidas',
-        description: 'Moído na hora com fruta fresca selecionada. Refrescância sem igual para acompanhar seu pastel.',
-        badge: 'Mais Pedido',
-        image: PASTEL_IMGS.cana,
-        rating: '5.0',
-        hasSizes: false,
-        price: 10.00
+        id: "buona-012",
+        name: "Pastel de Doce de Leite com Queijo & Canela",
+        category: "doces",
+        group: "Doces",
+        desc: "Doce de leite artesanal cremoso com queijo mussarela derretido, salpicado com açúcar e canela.",
+        badge: "Tradicional Doce 🍯",
+        rating: "4.9",
+        img: "assets/doce.jpg",
+        price: 18.00,
+        hasAdicionais: false
     },
     {
-        id: 'bb3',
-        title: 'Coca-Cola Original Lata (350ml)',
-        category: 'bebidas',
-        description: 'Lata de 350ml bem gelada.',
-        image: PASTEL_IMGS.cocaLata,
-        rating: '5.0',
-        hasSizes: false,
-        price: 6.50
+        id: "buona-013",
+        name: "Porção 4 Mini Pastéis de Chocolate com Morango",
+        category: "doces",
+        group: "Doces",
+        desc: "Quatro mini pastéis crocantes recheados com chocolate ao leite derretido e morangos frescos.",
+        badge: "Dica de Sobremesa ⚡",
+        rating: "5.0",
+        img: "assets/pastel_upsell_doces.jpg",
+        price: 8.00,
+        hasAdicionais: false
+    },
+
+    // --- PORÇÕES & PETISCOS ---
+    {
+        id: "buona-014",
+        name: "Porção de Mini Pastéis de Boteco (12 un)",
+        category: "porcoes",
+        group: "Porções",
+        desc: "Doze mini pastéis sortidos fritos na hora (Carne, Queijo, Frango e Pizza). Acompanha molho de alho.",
+        badge: "Para Compartilhar 🥟",
+        rating: "4.9",
+        img: "assets/empanadas.jpeg",
+        price: 34.00,
+        hasAdicionais: false
     },
     {
-        id: 'bb4',
-        title: 'Guaraná Antarctica Lata (350ml)',
-        category: 'bebidas',
-        description: 'Lata de 350ml bem gelada.',
-        image: PASTEL_IMGS.guaranaLata,
-        rating: '5.0',
-        hasSizes: false,
-        price: 6.50
+        id: "buona-015",
+        name: "Batata Frita Sequinha Buona (Porção)",
+        category: "porcoes",
+        group: "Porções",
+        desc: "Batata frita crocante e dourada, servida com sal e orégano.",
+        badge: "Crocante 🍟",
+        rating: "4.8",
+        img: "assets/fritas.jpg",
+        price: 20.00,
+        hasAdicionais: false
+    },
+
+    // --- BEBIDAS & CALDO DE CANA ---
+    {
+        id: "buona-016",
+        name: "Caldo de Cana Gelado 500ml",
+        category: "bebidas",
+        group: "Bebidas",
+        desc: "Caldo de cana puro espremido na hora, geladíssimo com opção de limão ou abacaxi.",
+        badge: "Moído na Hora 🎋",
+        rating: "5.0",
+        img: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=700&q=80",
+        price: 10.00,
+        hasAdicionais: true,
+        options: {
+            doneness: ["Puro Gelado", "Com Limão", "Com Abacaxi"]
+        }
     },
     {
-        id: 'bb5',
-        title: 'Coca-Cola Garrafa 2 Litros',
-        category: 'bebidas',
-        description: 'Garrafa pet 2L tamanho família.',
-        image: PASTEL_IMGS.coca2L,
-        rating: '5.0',
-        hasSizes: false,
-        price: 14.00
+        id: "buona-017",
+        name: "Coca-Cola Lata 350ml",
+        category: "bebidas",
+        group: "Bebidas",
+        desc: "Lata 350ml gelada.",
+        badge: "Gelada 🥤",
+        rating: "5.0",
+        img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=700&q=80",
+        price: 6.00,
+        hasAdicionais: false
     },
     {
-        id: 'bb6',
-        title: 'Cerveja Heineken Long Neck (330ml)',
-        category: 'bebidas',
-        description: 'Cerveja premium puro malte geladíssima para maiores de 18 anos.',
-        image: PASTEL_IMGS.cerveja,
-        rating: '4.9',
-        hasSizes: false,
-        price: 11.00
+        id: "buona-018",
+        name: "Guaraná Antarctica Lata 350ml",
+        category: "bebidas",
+        group: "Bebidas",
+        desc: "Lata 350ml gelada.",
+        badge: "Gelado 🍃",
+        rating: "4.9",
+        img: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=700&q=80",
+        price: 6.00,
+        hasAdicionais: false
     }
 ];
 
-// App State Management
-let cart = [];
-let currentFilter = 'todos';
-let searchQuery = '';
-let selectedItemForModal = null;
-let currentModalSize = 'G';
-let fulfillmentType = 'delivery'; // 'delivery' | 'retirada'
-let selectedPayment = 'Pix';
-const deliveryFee = 5.00;
-const BUONA_WHATSAPP = '555432083933';
-
-let cartDrawer;
-let cartOverlay;
-let cartItemsContainer;
-let cartCountBadge;
-let cartSubtotalEl;
-let cartDeliveryFeeEl;
-let cartGrandTotalEl;
-
-// Initialize Application
-document.addEventListener('DOMContentLoaded', () => {
-    cartDrawer = document.getElementById('cart-drawer');
-    cartOverlay = document.getElementById('cart-overlay');
-    cartItemsContainer = document.getElementById('cart-items-container');
-    cartCountBadge = document.getElementById('cart-count');
-    cartSubtotalEl = document.getElementById('cart-subtotal');
-    cartDeliveryFeeEl = document.getElementById('cart-delivery-fee');
-    cartGrandTotalEl = document.getElementById('cart-total-price');
-
-    loadCartFromStorage();
-    renderMenu();
-    setupFilters();
-    setupCartDrawerListeners();
-    checkBusinessHours();
-    setupOniraCta();
-    initPWA();
-    updateCartUI();
-    if (window.lucide) lucide.createIcons();
-
-    // Fade out splash screen after animations finish
-    const splash = document.getElementById('pwa-splash');
-    if (splash) {
-        setTimeout(() => {
-            splash.classList.add('fade-out');
-            setTimeout(() => splash.remove(), 700);
-        }, 1100);
-    }
-});
-
-// PWA Service Worker Registration
-function initPWA() {
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js')
-                .then(reg => console.log('SW Registered for Buona Pastelaria', reg.scope))
-                .catch(err => console.log('SW Registration failed:', err));
-        });
-    }
-}
-
-// Business Hours Engine (Brasília Time Zone)
-function checkBusinessHours() {
-    const now = new Date();
-    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const brtDate = new Date(utc - (3 * 3600000));
-    
-    const day = brtDate.getDay();
-    const hour = brtDate.getHours() + (brtDate.getMinutes() / 60);
-    const schedule = CLIENT_CONFIG.hours[day];
-
-    const statusBadge = document.getElementById('business-status');
-    const statusText = document.getElementById('status-text');
-
-    if (!statusBadge || !statusText) return;
-
-    if (schedule && hour >= schedule.open && hour < schedule.close) {
-        statusBadge.className = 'status-badge open';
-        statusText.textContent = `Aberto agora • Fecha às ${schedule.close}:00`;
-    } else {
-        statusBadge.className = 'status-badge closed';
-        if (schedule && hour < schedule.open) {
-            statusText.textContent = `Fechado • Abre hoje às ${schedule.open}:00`;
-        } else {
-            statusText.textContent = 'Fechado no momento • Pedidos pelo WhatsApp';
+function getProducts() {
+    const saved = localStorage.getItem(CATALOG_STORAGE_KEY);
+    if (saved) {
+        try {
+            return JSON.parse(saved);
+        } catch (e) {
+            console.error('Erro ao ler catálogo:', e);
         }
     }
+    localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
+    return DEFAULT_PRODUCTS;
 }
 
-// Render Menu Cards
-function renderMenu() {
-    const grid = document.getElementById('menu-grid');
+let PRODUCTS = getProducts();
+
+let cart = [];
+let currentCategory = 'todos';
+let searchQuery = '';
+let activeModalProduct = null;
+let modalQuantity = 1;
+let selectedDoneness = '';
+let selectedSizeExtra = 0;
+let selectedSizeName = '';
+let selectedAddons = [];
+let selectedDeliveryType = 'delivery';
+let selectedDeliveryZone = DELIVERY_ZONES[0];
+let selectedPaymentMethod = 'pix';
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadCartFromStorage();
+    renderCatalog();
+    renderDeliveryZones();
+    checkBusinessStatus();
+    setupScrollBehavior();
+    lucide.createIcons();
+});
+
+function getFilteredProducts() {
+    return PRODUCTS.filter(p => {
+        if (p.isPaused) return false;
+        
+        const matchCategory = (currentCategory === 'todos') ||
+            (currentCategory === 'destaques' && p.group === 'Mais Vendidos') ||
+            (p.category === currentCategory);
+
+        if (!matchCategory) return false;
+
+        if (searchQuery.trim() !== '') {
+            const q = searchQuery.toLowerCase();
+            const nameMatch = p.name.toLowerCase().includes(q);
+            const descMatch = (p.desc || '').toLowerCase().includes(q);
+            const badgeMatch = (p.badge || '').toLowerCase().includes(q);
+            return nameMatch || descMatch || badgeMatch;
+        }
+
+        return true;
+    });
+}
+
+function renderCatalog() {
+    const grid = document.getElementById('catalog-grid');
     if (!grid) return;
 
-    let filtered = [...MENU_DATA];
+    const items = getFilteredProducts();
 
-    if (currentFilter === 'destaques') {
-        filtered = filtered.filter(item => Boolean(item.badge));
-    } else if (currentFilter !== 'todos') {
-        filtered = filtered.filter(item => item.category === currentFilter);
-    } else {
-        // No modo 'todos', prioriza os Mais Pedidos e Destaques no topo do cardápio
-        filtered.sort((a, b) => {
-            const aBadge = Boolean(a.badge);
-            const bBadge = Boolean(b.badge);
-            if (aBadge && !bBadge) return -1;
-            if (!aBadge && bBadge) return 1;
-            return 0;
-        });
-    }
-
-    if (searchQuery.trim() !== '') {
-        const query = searchQuery.toLowerCase().trim();
-        filtered = filtered.filter(item => 
-            item.title.toLowerCase().includes(query) ||
-            item.description.toLowerCase().includes(query)
-        );
-    }
-
-    if (filtered.length === 0) {
+    if (items.length === 0) {
         grid.innerHTML = `
-            <div class="empty-search" style="grid-column: 1/-1; text-align: center; padding: 48px 20px;">
-                <i data-lucide="search-x" style="width: 48px; height: 48px; color: #94A3B8; margin-bottom: 12px;"></i>
-                <h3 style="font-size: 1.2rem; color: #0F172A; margin-bottom: 6px;">Nenhum item encontrado</h3>
-                <p style="color: #64748B; font-size: 0.9rem;">Tente buscar por outro sabor ou selecione uma categoria acima.</p>
+            <div class="empty-catalog-state">
+                <i data-lucide="search-x" style="width:48px;height:48px;color:#EA580C;margin-bottom:12px;"></i>
+                <h3>Nenhum sabor encontrado</h3>
+                <p>Tente buscar por outro ingrediente ou selecione outra categoria.</p>
+                <button type="button" class="btn-reset-filters" onclick="window.resetFilters()">Ver todo o cardápio</button>
             </div>
         `;
-        if (window.lucide) lucide.createIcons();
+        lucide.createIcons();
         return;
     }
 
-    grid.innerHTML = filtered.map(item => {
-        const hasSizes = item.hasSizes;
-        const defaultPrice = hasSizes ? item.prices.G : item.price;
-        const priceDisplay = `R$ ${defaultPrice.toFixed(2).replace('.', ',')}`;
-
-        return `
-            <div class="menu-card" data-id="${item.id}">
-                <div class="card-img-box" onclick="openItemModal('${item.id}')" style="cursor: pointer;">
-                    <img src="${item.image}" alt="${item.title}" class="card-img" loading="lazy" onerror="this.src='assets/pastel1.jpg'">
-                    ${item.badge ? `<span class="card-badge">${item.badge}</span>` : ''}
-                    <div class="card-rating">
-                        <i data-lucide="star" style="width: 12px; height: 12px; fill: #FFC107;"></i>
-                        <span>${item.rating}</span>
-                    </div>
+    grid.innerHTML = items.map(p => `
+        <article class="product-card" data-id="${p.id}">
+            <div class="card-img-wrapper" onclick="window.openProductModal('${p.id}')">
+                <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy" onerror="this.src='assets/pastel_carne.png';">
+                ${p.badge ? `<span class="badge-tag">${p.badge}</span>` : ''}
+                <div class="rating-pill">
+                    <i data-lucide="star" style="width:12px;height:12px;fill:#F59E0B;stroke:none;"></i>
+                    <span>${p.rating || '5.0'}</span>
                 </div>
-                <div class="card-body">
-                    <h3 class="card-title" onclick="openItemModal('${item.id}')" style="cursor: pointer;">${item.title}</h3>
-                    <p class="card-desc">${item.description}</p>
-                    
-                    ${hasSizes ? `
-                        <div class="size-selector" id="size-sel-${item.id}">
-                            <button class="size-btn" onclick="setItemCardSize('${item.id}', 'P', ${item.prices.P})">
-                                Médio (P) • R$ ${item.prices.P.toFixed(2).replace('.', ',')}
-                            </button>
-                            <button class="size-btn active" onclick="setItemCardSize('${item.id}', 'G', ${item.prices.G})">
-                                Grande (G) • R$ ${item.prices.G.toFixed(2).replace('.', ',')}
-                            </button>
-                        </div>
-                    ` : ''}
+            </div>
 
-                    <div class="card-bottom">
-                        <div class="card-price">
-                            <span class="price-label">Valor:</span>
-                            <span class="price-value" id="price-val-${item.id}">${priceDisplay}</span>
-                        </div>
-                        <button class="btn-add-item" onclick="quickAddToCart('${item.id}')">
-                            <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Adicionar
+            <div class="card-info">
+                <div class="card-header-row" onclick="window.openProductModal('${p.id}')">
+                    <h3 class="product-title">${p.name}</h3>
+                </div>
+                <p class="product-desc" onclick="window.openProductModal('${p.id}')">${p.desc}</p>
+
+                <div class="card-footer-row">
+                    <div class="price-container">
+                        <span class="price-prefix">Valor:</span>
+                        <span class="price-num">R$ ${p.price.toFixed(2).replace('.', ',')}</span>
+                    </div>
+
+                    ${p.hasAdicionais ? `
+                        <button type="button" class="btn-add-action btn-options" onclick="window.openProductModal('${p.id}')" aria-label="Escolher tamanho e adicionais para ${p.name}">
+                            <i data-lucide="sliders" style="width:15px;height:15px;"></i>
+                            <span>Escolher Opções</span>
                         </button>
-                    </div>
+                    ` : `
+                        <button type="button" class="btn-add-action" onclick="window.quickAddToCart('${p.id}')" aria-label="Adicionar ${p.name} ao pedido">
+                            <i data-lucide="plus" style="width:15px;height:15px;"></i>
+                            <span>+ Adicionar ao Pedido</span>
+                        </button>
+                    `}
                 </div>
             </div>
-        `;
-    }).join('');
+        </article>
+    `).join('');
 
-    if (window.lucide) lucide.createIcons();
+    lucide.createIcons();
 }
 
-// Switch Size on Card Directly
-function setItemCardSize(itemId, size, price) {
-    const container = document.getElementById(`size-sel-${itemId}`);
-    if (container) {
-        const buttons = container.querySelectorAll('.size-btn');
-        buttons.forEach(btn => btn.classList.remove('active'));
-        if (size === 'P') buttons[0].classList.add('active');
-        if (size === 'G') buttons[1].classList.add('active');
+window.filterCategory = function(cat) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-category') === cat);
+    });
+    renderCatalog();
+};
+
+window.handleSearch = function(e) {
+    searchQuery = e.target.value;
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (clearBtn) {
+        clearBtn.style.display = searchQuery.length > 0 ? 'flex' : 'none';
     }
-    const priceEl = document.getElementById(`price-val-${itemId}`);
-    if (priceEl) {
-        priceEl.textContent = `R$ ${price.toFixed(2).replace('.', ',')}`;
-    }
-}
-window.setItemCardSize = setItemCardSize;
+    renderCatalog();
+};
 
-// Quick Add To Cart from Card
-function quickAddToCart(itemId) {
-    const item = MENU_DATA.find(i => i.id === itemId);
-    if (!item) return;
+window.clearSearch = function() {
+    searchQuery = '';
+    const input = document.getElementById('search-input');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (clearBtn) clearBtn.style.display = 'none';
+    renderCatalog();
+};
 
-    if (item.hasSizes) {
-        const container = document.getElementById(`size-sel-${itemId}`);
-        let chosenSize = 'G';
-        if (container) {
-            const isPActive = container.querySelectorAll('.size-btn')[0].classList.contains('active');
-            if (isPActive) chosenSize = 'P';
-        }
-        addToCart(item.id, chosenSize, 1, '');
-    } else {
-        addToCart(item.id, null, 1, '');
-    }
-}
-window.quickAddToCart = quickAddToCart;
+window.resetFilters = function() {
+    searchQuery = '';
+    const input = document.getElementById('search-input');
+    if (input) input.value = '';
+    window.filterCategory('todos');
+};
 
-// Open Item Details Modal
-function openItemModal(itemId) {
-    const item = MENU_DATA.find(i => i.id === itemId);
-    if (!item) return;
+window.openProductModal = function(id) {
+    const product = PRODUCTS.find(p => p.id === id);
+    if (!product) return;
 
-    selectedItemForModal = item;
-    currentModalSize = item.hasSizes ? 'G' : null;
+    activeModalProduct = product;
+    modalQuantity = 1;
+    selectedDoneness = (product.options && product.options.doneness) ? product.options.doneness[0] : '';
+    selectedSizeExtra = 0;
+    selectedSizeName = (product.options && product.options.sizes) ? product.options.sizes[0].name : '';
+    selectedAddons = [];
 
-    const modal = document.getElementById('item-modal');
-    if (!modal) return;
+    const modal = document.getElementById('product-modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalBadge = document.getElementById('modal-badge');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalOptionsWrap = document.getElementById('modal-options-wrap');
+    const modalObs = document.getElementById('modal-obs');
+    const qtyNum = document.getElementById('modal-qty-num');
 
-    document.getElementById('modal-img').src = item.image;
-    document.getElementById('modal-title').textContent = item.title;
-    document.getElementById('modal-desc').textContent = item.description;
-    document.getElementById('modal-qty').textContent = '1';
-    document.getElementById('modal-obs').value = '';
-
-    const sizesContainer = document.getElementById('modal-sizes-box');
-    if (item.hasSizes) {
-        sizesContainer.style.display = 'block';
-        sizesContainer.innerHTML = `
-            <label class="modal-label" style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Escolha o Tamanho:</label>
-            <div class="size-selector modal-size-sel" style="display:flex; gap:8px;">
-                <button class="size-btn" id="m-size-p" onclick="selectModalSize('P')" style="flex:1;">
-                    Médio (P) • R$ ${item.prices.P.toFixed(2).replace('.', ',')}
-                </button>
-                <button class="size-btn active" id="m-size-g" onclick="selectModalSize('G')" style="flex:1;">
-                    Grande (G) • R$ ${item.prices.G.toFixed(2).replace('.', ',')}
-                </button>
-            </div>
-        `;
-    } else {
-        sizesContainer.style.display = 'none';
-    }
-
-    updateModalTotalPrice();
-    modal.classList.add('active');
-    document.body.classList.add('modal-open');
-    document.body.style.overflow = 'hidden';
-    if (window.lucide) lucide.createIcons();
-}
-window.openItemModal = openItemModal;
-
-function selectModalSize(size) {
-    currentModalSize = size;
-    const btnP = document.getElementById('m-size-p');
-    const btnG = document.getElementById('m-size-g');
-    if (btnP && btnG) {
-        if (size === 'P') {
-            btnP.classList.add('active');
-            btnG.classList.remove('active');
+    if (modalImg) modalImg.src = product.img;
+    if (modalBadge) {
+        if (product.badge) {
+            modalBadge.innerText = product.badge;
+            modalBadge.style.display = 'inline-block';
         } else {
-            btnG.classList.add('active');
-            btnP.classList.remove('active');
+            modalBadge.style.display = 'none';
         }
     }
-    updateModalTotalPrice();
-}
-window.selectModalSize = selectModalSize;
+    if (modalTitle) modalTitle.innerText = product.name;
+    if (modalDesc) modalDesc.innerText = product.desc;
+    if (modalObs) modalObs.value = '';
+    if (qtyNum) qtyNum.innerText = '1';
 
-function changeModalQty(delta) {
-    const qtyEl = document.getElementById('modal-qty');
-    let qty = parseInt(qtyEl.textContent) + delta;
-    if (qty < 1) qty = 1;
-    if (qty > 50) qty = 50;
-    qtyEl.textContent = qty;
-    updateModalTotalPrice();
-}
-window.changeModalQty = changeModalQty;
+    if (modalOptionsWrap) {
+        let html = '';
 
-function updateModalTotalPrice() {
-    if (!selectedItemForModal) return;
-    const qty = parseInt(document.getElementById('modal-qty').textContent) || 1;
-    let unitPrice = selectedItemForModal.hasSizes 
-        ? selectedItemForModal.prices[currentModalSize] 
-        : selectedItemForModal.price;
-    const total = unitPrice * qty;
-    document.getElementById('modal-total-btn-price').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
-}
+        if (product.options && product.options.sizes && product.options.sizes.length > 0) {
+            html += `
+                <div class="modal-opt-group">
+                    <div class="opt-group-header">
+                        <h4>Escolha o Tamanho</h4>
+                        <span class="opt-required-tag">Obrigatório</span>
+                    </div>
+                    <div class="opt-list-radios">
+                        ${product.options.sizes.map((s, idx) => `
+                            <label class="opt-radio-row">
+                                <div class="opt-radio-left">
+                                    <input type="radio" name="modal-size" value="${s.extra}" data-name="${s.name}" ${idx === 0 ? 'checked' : ''} onchange="window.handleModalSizeChange(this)">
+                                    <span class="opt-radio-label">${s.name}</span>
+                                </div>
+                                ${s.extra > 0 ? `<span class="opt-price-add">+ R$ ${s.extra.toFixed(2).replace('.', ',')}</span>` : '<span class="opt-price-included">Incluso</span>'}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
 
-function confirmModalAddToCart() {
-    if (!selectedItemForModal) return;
-    const qty = parseInt(document.getElementById('modal-qty').textContent) || 1;
-    const obs = document.getElementById('modal-obs').value.trim();
-    
-    addToCart(selectedItemForModal.id, currentModalSize, qty, obs);
-    closeItemModal();
-}
-window.confirmModalAddToCart = confirmModalAddToCart;
+        if (product.options && product.options.doneness && product.options.doneness.length > 0) {
+            html += `
+                <div class="modal-opt-group">
+                    <div class="opt-group-header">
+                        <h4>Sabor &amp; Preparo</h4>
+                        <span class="opt-required-tag">Obrigatório</span>
+                    </div>
+                    <div class="opt-list-radios">
+                        ${product.options.doneness.map((d, idx) => `
+                            <label class="opt-radio-row">
+                                <div class="opt-radio-left">
+                                    <input type="radio" name="modal-doneness" value="${d}" ${idx === 0 ? 'checked' : ''} onchange="window.handleModalDonenessChange('${d}')">
+                                    <span class="opt-radio-label">${d}</span>
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
 
-function closeItemModal() {
-    const modal = document.getElementById('item-modal');
+        if (product.options && product.options.addons && product.options.addons.length > 0) {
+            html += `
+                <div class="modal-opt-group">
+                    <div class="opt-group-header">
+                        <h4>Adicionais no Recheio</h4>
+                        <span class="opt-optional-tag">Opcional</span>
+                    </div>
+                    <div class="opt-list-checks">
+                        ${product.options.addons.map((a, idx) => `
+                            <label class="opt-check-row">
+                                <div class="opt-check-left">
+                                    <input type="checkbox" value="${a.name}" data-price="${a.price}" onchange="window.handleModalAddonToggle(this)">
+                                    <span class="opt-check-label">${a.name}</span>
+                                </div>
+                                <span class="opt-price-add">+ R$ ${a.price.toFixed(2).replace('.', ',')}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        modalOptionsWrap.innerHTML = html;
+    }
+
+    updateModalSubtotal();
+
+    if (modal) {
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
+    }
+};
+
+window.closeProductModal = function() {
+    const modal = document.getElementById('product-modal');
     if (modal) {
         modal.classList.remove('active');
         document.body.classList.remove('modal-open');
-        document.body.style.overflow = '';
     }
-    selectedItemForModal = null;
+    activeModalProduct = null;
+};
+
+window.handleModalSizeChange = function(input) {
+    selectedSizeExtra = parseFloat(input.value) || 0;
+    selectedSizeName = input.getAttribute('data-name') || '';
+    updateModalSubtotal();
+};
+
+window.handleModalDonenessChange = function(doneness) {
+    selectedDoneness = doneness;
+};
+
+window.handleModalAddonToggle = function(checkbox) {
+    const name = checkbox.value;
+    const price = parseFloat(checkbox.getAttribute('data-price')) || 0;
+
+    if (checkbox.checked) {
+        selectedAddons.push({ name, price });
+    } else {
+        selectedAddons = selectedAddons.filter(a => a.name !== name);
+    }
+    updateModalSubtotal();
+};
+
+window.modalQtyInc = function() {
+    modalQuantity++;
+    const qtyNum = document.getElementById('modal-qty-num');
+    if (qtyNum) qtyNum.innerText = modalQuantity;
+    updateModalSubtotal();
+};
+
+window.modalQtyDec = function() {
+    if (modalQuantity > 1) {
+        modalQuantity--;
+        const qtyNum = document.getElementById('modal-qty-num');
+        if (qtyNum) qtyNum.innerText = modalQuantity;
+        updateModalSubtotal();
+    }
+};
+
+function calculateModalItemUnitPrice() {
+    if (!activeModalProduct) return 0;
+    let base = activeModalProduct.price + selectedSizeExtra;
+    const addonsTotal = selectedAddons.reduce((acc, curr) => acc + curr.price, 0);
+    return base + addonsTotal;
 }
-window.closeItemModal = closeItemModal;
 
-// Cart Core Operations (CLAEM UNIFIED STANDARD)
-function addToCart(itemId, size, qty = 1, obs = '') {
-    const item = MENU_DATA.find(i => i.id === itemId);
-    if (!item) return;
+function updateModalSubtotal() {
+    const subtotalEl = document.getElementById('modal-subtotal-price');
+    const unitPrice = calculateModalItemUnitPrice();
+    const total = unitPrice * modalQuantity;
+    if (subtotalEl) {
+        subtotalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+}
 
-    const unitPrice = item.hasSizes ? (item.prices[size] || item.prices.G) : item.price;
-    const title = size ? `${item.title} (${size === 'P' ? 'Médio' : 'Grande'})` : item.title;
-    const cartItemId = `${itemId}_${size || 'std'}_${obs || ''}`;
+window.addToCartModal = function() {
+    if (!activeModalProduct) return;
 
-    const existingIndex = cart.findIndex(c => c.cartItemId === cartItemId);
-    if (existingIndex > -1) {
-        cart[existingIndex].quantity += qty;
+    const obsInput = document.getElementById('modal-obs');
+    const obs = obsInput ? obsInput.value.trim() : '';
+    const unitPrice = calculateModalItemUnitPrice();
+
+    const cartItem = {
+        id: activeModalProduct.id,
+        name: activeModalProduct.name,
+        img: activeModalProduct.img,
+        basePrice: activeModalProduct.price,
+        unitPrice: unitPrice,
+        quantity: modalQuantity,
+        size: selectedSizeName,
+        doneness: selectedDoneness,
+        addons: [...selectedAddons],
+        obs: obs
+    };
+
+    cart.push(cartItem);
+    saveCartToStorage();
+    updateCartUI();
+    window.closeProductModal();
+    showToast(`✓ ${activeModalProduct.name} adicionado ao pedido!`);
+};
+
+window.quickAddToCart = function(id) {
+    const product = PRODUCTS.find(p => p.id === id);
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === id && (!item.addons || item.addons.length === 0) && !item.obs && !item.size);
+
+    if (existing) {
+        existing.quantity += 1;
     } else {
         cart.push({
-            cartItemId,
-            id: item.id,
-            title: title,
-            baseTitle: item.title,
-            size: size,
-            price: unitPrice,
-            quantity: qty,
-            notes: obs,
-            image: item.image
+            id: product.id,
+            name: product.name,
+            img: product.img,
+            basePrice: product.price,
+            unitPrice: product.price,
+            quantity: 1,
+            size: '',
+            doneness: '',
+            addons: [],
+            obs: ''
         });
     }
 
     saveCartToStorage();
     updateCartUI();
-    showToast(`🥟 "${title}" adicionado ao carrinho!`);
-    openCart();
-}
-window.addToCart = addToCart;
+    showToast(`✓ ${product.name} adicionado!`);
+};
 
-// Change Quantity in Cart
-function changeQuantity(index, delta) {
+window.cartQtyInc = function(index) {
     if (cart[index]) {
-        cart[index].quantity += delta;
-        if (cart[index].quantity <= 0) {
+        cart[index].quantity += 1;
+        saveCartToStorage();
+        updateCartUI();
+    }
+};
+
+window.cartQtyDec = function(index) {
+    if (cart[index]) {
+        if (cart[index].quantity > 1) {
+            cart[index].quantity -= 1;
+        } else {
             cart.splice(index, 1);
         }
         saveCartToStorage();
         updateCartUI();
     }
-}
-window.changeQuantity = changeQuantity;
+};
 
-// Remove Specific Item from Cart
-function removeFromCart(index) {
+window.removeCartItem = function(index) {
     if (cart[index]) {
         cart.splice(index, 1);
         saveCartToStorage();
         updateCartUI();
-        showToast('🗑️ Item removido do pedido.');
+        showToast(`Item removido.`);
     }
-}
-window.removeFromCart = removeFromCart;
+};
 
-// Update Item Notes
-function updateItemNotes(index, text) {
-    if (cart[index]) {
-        cart[index].notes = text;
+window.clearCart = function() {
+    if (cart.length === 0) return;
+    if (confirm('Deseja limpar todos os itens do seu pedido?')) {
+        cart = [];
         saveCartToStorage();
+        updateCartUI();
+        showToast(`Pedido limpo.`);
     }
-}
-window.updateItemNotes = updateItemNotes;
+};
 
-// Update Cart Visual State & Counters (Claem Master Standard)
-function updateCartUI() {
-    const totalQuantity = cart.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
-    const subtotal = cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
-    const activeDeliveryFee = fulfillmentType === 'delivery' ? (subtotal > 0 ? deliveryFee : 0) : 0;
-    const finalTotal = subtotal + activeDeliveryFee;
-
-    // Header Badges & Count
-    if (cartCountBadge) cartCountBadge.innerText = totalQuantity;
-    const allBadges = document.querySelectorAll('.cart-count');
-    allBadges.forEach(b => b.innerText = totalQuantity);
-
-    // Header, Floating & Drawer Clear Buttons
-    const clearHeaderBtn = document.getElementById('cart-clear-header');
-    if (clearHeaderBtn) {
-        clearHeaderBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
+window.openCart = function() {
+    const drawer = document.getElementById('cart-drawer');
+    const overlay = document.getElementById('cart-overlay');
+    if (drawer && overlay) {
+        drawer.classList.add('active');
+        overlay.classList.add('active');
+        document.body.classList.add('cart-open');
     }
-    const clearFloatingBtn = document.getElementById('cart-clear-floating');
-    if (clearFloatingBtn) {
-        clearFloatingBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
+};
+
+window.closeCart = function() {
+    const drawer = document.getElementById('cart-drawer');
+    const overlay = document.getElementById('cart-overlay');
+    if (drawer && overlay) {
+        drawer.classList.remove('active');
+        overlay.classList.remove('active');
+        document.body.classList.remove('cart-open');
     }
-    const clearDrawerBtn = document.getElementById('btn-clear-cart-drawer');
-    if (clearDrawerBtn) {
-        clearDrawerBtn.style.display = totalQuantity > 0 ? 'inline-flex' : 'none';
-    }
+};
 
-    // Floating Mobile Bar
-    const floatingCart = document.getElementById('cart-floating-bar') || document.getElementById('floating-cart-bar');
-    const floatingCount = document.getElementById('floating-cart-count');
-    const floatingTotal = document.getElementById('floating-cart-total');
-
-    if (floatingCount) floatingCount.innerText = `${totalQuantity} ${totalQuantity === 1 ? 'item' : 'itens'}`;
-    if (floatingTotal) floatingTotal.innerText = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
-    if (floatingCart) {
-        floatingCart.classList.toggle('visible', totalQuantity > 0);
-    }
-
-    // Drawer Totals
-    if (cartSubtotalEl) cartSubtotalEl.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
-    if (cartDeliveryFeeEl) {
-        cartDeliveryFeeEl.innerText = fulfillmentType === 'delivery' 
-            ? `R$ ${activeDeliveryFee.toFixed(2).replace('.', ',')}` 
-            : 'Grátis (Balcão)';
-    }
-    if (cartGrandTotalEl) cartGrandTotalEl.innerText = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
-
-    // Render Drawer Items
-    if (!cartItemsContainer) return;
-
-    if (cart.length === 0) {
-        cartItemsContainer.innerHTML = `
-            <div class="cart-empty" style="text-align: center; padding: 40px 20px; color: #A1A1AA;">
-                <i data-lucide="shopping-bag" style="width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; color: #EA580C;"></i>
-                <p style="font-weight: 700; color: #FFF; margin-bottom: 4px;">Seu carrinho está vazio.</p>
-                <span style="font-size: 0.85rem; color: #94A3B8;">Escolha os melhores pastéis crocantes no cardápio!</span>
-            </div>
-        `;
-        if (window.lucide) window.lucide.createIcons();
-        return;
-    }
-
-    cartItemsContainer.innerHTML = cart.map((item, idx) => {
-        const itemPrice = Number(item.price) || 0;
-        const itemQty = Number(item.quantity) || 1;
-        const itemTotal = itemPrice * itemQty;
-        return `
-        <div class="cart-item">
-            <div class="cart-item-info">
-                <div class="cart-item-top-row">
-                    <h4>${item.title}</h4>
-                    <button type="button" class="cart-item-remove-btn" onclick="removeFromCart(${idx})" title="Remover item" aria-label="Remover item">
-                        <i data-lucide="trash-2"></i>
-                    </button>
-                </div>
-                <p>R$ ${itemPrice.toFixed(2).replace('.', ',')} un.</p>
-                <input type="text" class="cart-item-note-input" placeholder="Obs: ex. sem orégano, bem frito..." value="${item.notes || ''}" onchange="updateItemNotes(${idx}, this.value)">
-                <span class="cart-item-price">Total: R$ ${itemTotal.toFixed(2).replace('.', ',')}</span>
-            </div>
-            <div class="cart-controls">
-                <button type="button" class="cart-qty-btn" onclick="changeQuantity(${idx}, -1)" aria-label="Diminuir">-</button>
-                <span class="cart-qty-num">${itemQty} un</span>
-                <button type="button" class="cart-qty-btn" onclick="changeQuantity(${idx}, 1)" aria-label="Aumentar">+</button>
-            </div>
-        </div>
-        `;
-    }).join('');
-
-    if (window.lucide) window.lucide.createIcons();
-}
-
-// Drawer Open / Close Functions
-function openCart() {
-    if (cartDrawer) cartDrawer.classList.add('active', 'open');
-    if (cartOverlay) cartOverlay.classList.add('active', 'open');
-    document.body.classList.add('drawer-open');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeCart() {
-    if (cartDrawer) cartDrawer.classList.remove('active', 'open');
-    if (cartOverlay) cartOverlay.classList.remove('active', 'open');
-    document.body.classList.remove('drawer-open');
-    document.body.style.overflow = 'auto';
-}
-
-function toggleCartDrawer(show = true) {
-    if (show) openCart();
-    else closeCart();
-}
-window.openCart = openCart;
-window.closeCart = closeCart;
-window.toggleCartDrawer = toggleCartDrawer;
-
-// Cart Drawer Listeners Setup
-function setupCartDrawerListeners() {
-    // Fulfillment Toggle (Delivery vs Retirada)
-    const fulfillmentBtns = document.querySelectorAll('.delivery-toggle .del-btn');
-    fulfillmentBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            fulfillmentBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            fulfillmentType = btn.dataset.type || btn.getAttribute('data-type') || 'delivery';
-
-            const addressBox = document.getElementById('address-box');
-            if (addressBox) {
-                addressBox.style.display = fulfillmentType === 'delivery' ? 'block' : 'none';
-            }
-            updateCartUI();
-        });
-    });
-
-    // Payment Method Toggle (Pix, Cartão, Dinheiro)
-    const paymentBtns = document.querySelectorAll('.payment-toggle .pay-btn');
-    paymentBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            paymentBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedPayment = btn.dataset.pay || btn.getAttribute('data-pay') || 'Pix';
-
-            const cashChangeBox = document.getElementById('cash-change-box');
-            const isCash = selectedPayment.toLowerCase().includes('dinheiro');
-
-            if (cashChangeBox) cashChangeBox.style.display = isCash ? 'block' : 'none';
-
-            updateCartUI();
-        });
-    });
-
-    // ESC key closes drawer
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeCart();
-            closeConfirmation();
-        }
-    });
-}
-
-// Clear Cart Modal Confirmation Functions
-function openConfirmation() {
-    const overlay = document.getElementById('confirm-clear');
-    if (!overlay) return;
-
-    const desc = document.getElementById('confirm-desc');
-    const totalQty = cart.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
-    const subtotal = cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
-
-    if (desc) {
-        const itemLabel = totalQty === 1 ? '1 item' : `${totalQty} itens`;
-        desc.innerHTML = `Você vai remover <strong>${itemLabel}</strong>, no valor de <strong>R$ ${subtotal.toFixed(2).replace('.', ',')}</strong>.`;
-    }
-
-    overlay.hidden = false;
-    overlay.removeAttribute('hidden');
-    overlay.style.display = 'flex';
-    if (window.lucide) window.lucide.createIcons();
-}
-
-function closeConfirmation() {
-    const overlay = document.getElementById('confirm-clear');
-    if (overlay) {
-        overlay.hidden = true;
-        overlay.setAttribute('hidden', '');
-        overlay.style.display = 'none';
-    }
-}
-
-function clearCart() {
-    if (cart.length === 0) {
-        showToast('🥟 Seu carrinho já está vazio.');
-        return;
-    }
-    openConfirmation();
-}
-
-function aplicarLimpeza() {
-    cart = [];
-    saveCartToStorage();
-    closeConfirmation();
-    updateCartUI();
-    showToast('🗑️ Pedido limpo com sucesso.');
-}
-
-window.openConfirmation = openConfirmation;
-window.closeConfirmation = closeConfirmation;
-window.clearCart = clearCart;
-window.aplicarLimpeza = aplicarLimpeza;
-
-// Send Order via WhatsApp (Claem Standard)
-function sendWhatsAppOrder() {
-    if (cart.length === 0) {
-        showToast('🥟 Seu carrinho está vazio! Adicione pelo menos um item.');
-        return;
-    }
-
-    const nameInput = document.getElementById('cust-name');
-    const addressInput = document.getElementById('cust-address');
-    const cashInput = document.getElementById('cash-change-val');
-
-    const customerName = nameInput ? nameInput.value.trim() : '';
-    const customerAddress = addressInput ? addressInput.value.trim() : '';
-    const cashChange = cashInput ? cashInput.value.trim() : '';
-
-    if (fulfillmentType === 'delivery' && !customerAddress) {
-        if (addressInput) {
-            addressInput.classList.add('input-error');
-            addressInput.focus();
-            addressInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => {
-                addressInput.classList.remove('input-error');
-            }, 3500);
-        }
-        showToast('📍 Informe seu endereço completo para entrega.');
-        return;
-    }
-
-    const subtotal = cart.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
-    const activeDeliveryFee = fulfillmentType === 'delivery' ? deliveryFee : 0;
-    const total = subtotal + activeDeliveryFee;
-
-    let msg = `_pedido via site by Onira.fly_\n\n${fulfillmentType === 'delivery' ? 'Solicitação de Tele-Entrega' : 'Solicitação de Retirada no balcão'}\n\n`;
-
-    cart.forEach(i => {
-        const itemSum = (Number(i.price) || 0) * (Number(i.quantity) || 0);
-        msg += `*${i.quantity}x* ${i.title}\n`;
-        if (i.notes) msg += `_Obs: ${i.notes}_\n`;
-        msg += `*R$ ${itemSum.toFixed(2).replace('.', ',')}*\n\n`;
-    });
-
-    msg += `*Itens: R$ ${subtotal.toFixed(2).replace('.', ',')}*\n`;
-    if (fulfillmentType === 'delivery') {
-        msg += activeDeliveryFee > 0 ? `Entrega: R$ ${activeDeliveryFee.toFixed(2).replace('.', ',')}\n` : `Entrega a combinar\n`;
-        msg += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
-    } else {
-        msg += `Entrega: Retirada no Balcão (Grátis)\n`;
-        msg += `*Total: R$ ${subtotal.toFixed(2).replace('.', ',')}*\n\n`;
-    }
-
-    if (customerName) msg += `*${customerName}*\n`;
-    if (fulfillmentType === 'delivery' && customerAddress) {
-        msg += `${customerAddress}\n`;
-    }
-
-    const isCash = selectedPayment.toLowerCase().includes('dinheiro');
-    const isPix = selectedPayment.toLowerCase().includes('pix');
-
-    if (isPix) {
-        msg += `Pagamento em Pix — combinamos a chave por aqui\n\n`;
-    } else if (isCash) {
-        msg += `Pagamento em dinheiro — ${cashChange ? `troco para R$ ${cashChange}` : 'sem troco'}\n\n`;
-    } else {
-        msg += `Pagamento no cartão — favor levar a maquininha\n\n`;
-    }
-
-    msg += `_Enviado pelo site da Pastelaria Buona_`;
-
-    const encoded = encodeURIComponent(msg);
-    const url = `https://wa.me/${BUONA_WHATSAPP}?text=${encoded}`;
-    
-    // Open in new window with fallback for popup blockers
-    const win = window.open(url, '_blank');
-    if (!win || win.closed || typeof win.closed === 'undefined') {
-        window.location.href = url;
-    }
-}
-window.sendWhatsAppOrder = sendWhatsAppOrder;
-
-// Storage Helpers
 function saveCartToStorage() {
-    try {
-        localStorage.setItem('buona_cart_data', JSON.stringify(cart));
-    } catch (e) {
-        console.warn('Storage not available:', e);
-    }
+    localStorage.setItem('buona_cart', JSON.stringify(cart));
 }
 
 function loadCartFromStorage() {
-    try {
-        const saved = localStorage.getItem('buona_cart_data');
-        if (saved) {
-            const raw = JSON.parse(saved);
-            if (Array.isArray(raw)) {
-                cart = raw.map(item => {
-                    const price = typeof item.price === 'number' ? item.price : (typeof item.unitPrice === 'number' ? item.unitPrice : 0);
-                    const qty = typeof item.quantity === 'number' ? item.quantity : (typeof item.qty === 'number' ? item.qty : 1);
-                    return {
-                        cartItemId: item.cartItemId || `${item.id}_${item.size || 'std'}`,
-                        id: item.id,
-                        title: item.title || 'Item',
-                        baseTitle: item.baseTitle || item.title || 'Item',
-                        size: item.size || null,
-                        price: price,
-                        quantity: qty,
-                        notes: item.notes || item.obs || '',
-                        image: item.image || ''
-                    };
-                }).filter(item => item.price > 0 && item.quantity > 0);
-            } else {
-                cart = [];
-            }
+    const saved = localStorage.getItem('buona_cart');
+    if (saved) {
+        try {
+            cart = JSON.parse(saved);
+        } catch (e) {
+            cart = [];
         }
-    } catch (e) {
-        cart = [];
     }
+    updateCartUI();
 }
 
-// Toast Notifications (Claem Standard)
-function showToast(message, type = 'success') {
+function updateCartUI() {
+    const countBadges = document.querySelectorAll('#cart-count, .cart-count-badge');
+    const totalHeaderEl = document.getElementById('cart-total-nav');
+    const floatingBar = document.getElementById('cart-floating-bar');
+    const floatingCount = document.getElementById('floating-bar-count');
+    const floatingTotal = document.getElementById('floating-bar-total');
+
+    const totalQty = cart.reduce((acc, item) => acc + item.quantity, 0);
+    const subtotal = cart.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0);
+
+    countBadges.forEach(el => {
+        if (el) el.innerText = totalQty;
+    });
+
+    const formattedSubtotal = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+    if (totalHeaderEl) totalHeaderEl.innerText = formattedSubtotal;
+
+    if (floatingBar) {
+        if (totalQty > 0) {
+            floatingBar.style.display = 'flex';
+            if (floatingCount) floatingCount.innerText = `${totalQty} ${totalQty === 1 ? 'item' : 'itens'}`;
+            if (floatingTotal) floatingTotal.innerText = formattedSubtotal;
+        } else {
+            floatingBar.style.display = 'none';
+        }
+    }
+
+    renderCartItemsList(subtotal);
+}
+
+function renderCartItemsList(subtotal) {
+    const listContainer = document.getElementById('cart-items-container');
+    const emptyState = document.getElementById('cart-empty-state');
+    const checkoutForm = document.getElementById('cart-checkout-section');
+    const subtotalEl = document.getElementById('cart-summary-subtotal');
+    const feeEl = document.getElementById('cart-summary-fee');
+    const totalEl = document.getElementById('cart-summary-total');
+
+    if (!listContainer) return;
+
+    if (cart.length === 0) {
+        if (emptyState) emptyState.style.display = 'block';
+        if (checkoutForm) checkoutForm.style.display = 'none';
+        listContainer.innerHTML = '';
+        return;
+    }
+
+    if (emptyState) emptyState.style.display = 'none';
+    if (checkoutForm) checkoutForm.style.display = 'block';
+
+    listContainer.innerHTML = cart.map((item, idx) => {
+        const itemTotal = item.unitPrice * item.quantity;
+        return `
+            <div class="cart-item-card">
+                <img src="${item.img}" alt="${item.name}" class="cart-item-thumb" onerror="this.src='assets/pastel_carne.png';">
+                
+                <div class="cart-item-details">
+                    <div class="cart-item-header">
+                        <h4 class="cart-item-name">${item.name}</h4>
+                        <button type="button" class="btn-remove-item" onclick="window.removeCartItem(${idx})" title="Remover item" aria-label="Remover item">
+                            <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                        </button>
+                    </div>
+
+                    ${item.size ? `<div class="cart-item-spec"><strong>Tamanho:</strong> ${item.size}</div>` : ''}
+                    ${item.doneness ? `<div class="cart-item-spec"><strong>Opção:</strong> ${item.doneness}</div>` : ''}
+                    
+                    ${item.addons && item.addons.length > 0 ? `
+                        <div class="cart-item-addons-list">
+                            ${item.addons.map(a => `<span>+ ${a.name} (+R$ ${a.price.toFixed(2).replace('.', ',')})</span>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${item.obs ? `<div class="cart-item-obs"><em>Obs: ${item.obs}</em></div>` : ''}
+
+                    <div class="cart-item-price-qty-row">
+                        <div class="cart-qty-ctrl">
+                            <button type="button" class="btn-qty-mini" onclick="window.cartQtyDec(${idx})" aria-label="Diminuir">-</button>
+                            <span class="qty-val">${item.quantity}</span>
+                            <button type="button" class="btn-qty-mini" onclick="window.cartQtyInc(${idx})" aria-label="Aumentar">+</button>
+                        </div>
+                        <span class="cart-item-total-price">R$ ${itemTotal.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    lucide.createIcons();
+
+    const fee = selectedDeliveryType === 'delivery' ? selectedDeliveryZone.fee : 0;
+    const finalTotal = subtotal + fee;
+
+    if (subtotalEl) subtotalEl.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+    if (feeEl) {
+        feeEl.innerText = selectedDeliveryType === 'delivery' 
+            ? `R$ ${fee.toFixed(2).replace('.', ',')}` 
+            : 'Grátis (Retirada)';
+    }
+    if (totalEl) totalEl.innerText = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
+}
+
+function renderDeliveryZones() {
+    const select = document.getElementById('delivery-neighborhood-select');
+    if (!select) return;
+
+    select.innerHTML = DELIVERY_ZONES.map((z, idx) => `
+        <option value="${idx}">
+            ${z.neighborhood} — R$ ${z.fee.toFixed(2).replace('.', ',')} (${z.time})
+        </option>
+    `).join('');
+}
+
+window.handleZoneChange = function(e) {
+    const index = parseInt(e.target.value) || 0;
+    selectedDeliveryZone = DELIVERY_ZONES[index];
+    const subtotal = cart.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0);
+    renderCartItemsList(subtotal);
+};
+
+window.selectDeliveryType = function(type) {
+    selectedDeliveryType = type;
+    const btnTele = document.getElementById('btn-type-delivery');
+    const btnRetirada = document.getElementById('btn-type-retirada');
+    const addressBox = document.getElementById('delivery-address-group');
+    const zoneGroup = document.getElementById('delivery-zone-group');
+
+    if (type === 'delivery') {
+        if (btnTele) btnTele.classList.add('active');
+        if (btnRetirada) btnRetirada.classList.remove('active');
+        if (addressBox) addressBox.style.display = 'block';
+        if (zoneGroup) zoneGroup.style.display = 'block';
+    } else {
+        if (btnTele) btnTele.classList.remove('active');
+        if (btnRetirada) btnRetirada.classList.add('active');
+        if (addressBox) addressBox.style.display = 'none';
+        if (zoneGroup) zoneGroup.style.display = 'none';
+    }
+
+    const subtotal = cart.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0);
+    renderCartItemsList(subtotal);
+};
+
+window.selectPayment = function(method) {
+    selectedPaymentMethod = method;
+    const btnPix = document.getElementById('btn-pay-pix');
+    const btnCard = document.getElementById('btn-pay-cartao');
+    const btnCash = document.getElementById('btn-pay-dinheiro');
+    const cashBox = document.getElementById('cash-change-group');
+
+    [btnPix, btnCard, btnCash].forEach(b => { if (b) b.classList.remove('active'); });
+
+    if (method === 'pix' && btnPix) btnPix.classList.add('active');
+    if (method === 'cartao' && btnCard) btnCard.classList.add('active');
+    if (method === 'dinheiro' && btnCash) {
+        btnCash.classList.add('active');
+        if (cashBox) cashBox.style.display = 'block';
+    } else {
+        if (cashBox) cashBox.style.display = 'none';
+    }
+};
+
+window.sendOrderWhatsApp = function() {
+    if (cart.length === 0) {
+        alert('Seu pedido está vazio. Escolha um pastel no cardápio!');
+        return;
+    }
+
+    const nameInput = document.getElementById('client-name');
+    const addressInput = document.getElementById('client-address');
+    const cashChangeInput = document.getElementById('cash-change-value');
+
+    const clientName = nameInput ? nameInput.value.trim() : '';
+    if (!clientName) {
+        alert('Por favor, informe seu Nome para identificação na comanda.');
+        if (nameInput) nameInput.focus();
+        return;
+    }
+
+    let clientAddress = '';
+    if (selectedDeliveryType === 'delivery') {
+        clientAddress = addressInput ? addressInput.value.trim() : '';
+        if (!clientAddress) {
+            alert('Por favor, informe o Endereço Completo de entrega (Rua, Número, Apto/Bloco).');
+            if (addressInput) addressInput.focus();
+            return;
+        }
+    }
+
+    const subtotal = cart.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0);
+    const fee = selectedDeliveryType === 'delivery' ? selectedDeliveryZone.fee : 0;
+    const total = subtotal + fee;
+
+    let text = `_pedido via site by Onira.fly_\n\n`;
+
+    if (selectedDeliveryType === 'delivery') {
+        text += `*Solicitação de Tele-Entrega*\n\n`;
+    } else {
+        text += `*Solicitação de Retirada no Balcão*\n\n`;
+    }
+
+    cart.forEach(item => {
+        text += `*${item.quantity}x* ${item.name}`;
+        if (item.size) text += ` · ${item.size}`;
+        if (item.doneness) text += ` · ${item.doneness}`;
+        text += `\n`;
+
+        if (item.addons && item.addons.length > 0) {
+            item.addons.forEach(a => {
+                text += `+ ${a.name}\n`;
+            });
+        }
+
+        if (item.obs) {
+            text += `_Obs: ${item.obs}_\n`;
+        }
+
+        text += `*R$ ${(item.unitPrice * item.quantity).toFixed(2).replace('.', ',')}*\n\n`;
+    });
+
+    text += `*Itens: R$ ${subtotal.toFixed(2).replace('.', ',')}*\n`;
+    if (selectedDeliveryType === 'delivery') {
+        text += `Entrega (${selectedDeliveryZone.neighborhood}): R$ ${fee.toFixed(2).replace('.', ',')}\n`;
+    } else {
+        text += `Entrega: Retirada no Balcão (Grátis)\n`;
+    }
+    text += `*Total: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
+
+    text += `*${clientName}*\n`;
+    if (selectedDeliveryType === 'delivery') {
+        text += `${clientAddress} — ${selectedDeliveryZone.neighborhood}\n`;
+    }
+
+    if (selectedPaymentMethod === 'pix') {
+        text += `Pagamento em Pix — combinamos a chave por aqui\n`;
+    } else if (selectedPaymentMethod === 'cartao') {
+        text += `Pagamento no cartão — favor trazer a maquininha\n`;
+    } else if (selectedPaymentMethod === 'dinheiro') {
+        const change = cashChangeInput ? cashChangeInput.value.trim() : '';
+        text += change ? `Pagamento em dinheiro — troco para R$ ${change}\n` : `Pagamento em dinheiro — sem necessidade de troco\n`;
+    }
+
+    text += `\n_Enviado pelo site da Buona Pastelaria_`;
+
+    const encoded = encodeURIComponent(text);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encoded}`;
+
+    window.open(whatsappUrl, '_blank');
+};
+
+function showToast(message) {
     let toast = document.getElementById('toast-notification');
     if (!toast) {
         toast = document.createElement('div');
         toast.id = 'toast-notification';
+        toast.className = 'toast-notification';
         document.body.appendChild(toast);
     }
-    toast.className = `toast-box ${type === 'error' ? 'toast-error' : 'toast-success'}`;
-    toast.innerHTML = message;
-    toast.classList.add('show');
+    toast.innerText = message;
+    toast.classList.add('visible');
 
-    if (window._toastTimeout) clearTimeout(window._toastTimeout);
-    window._toastTimeout = setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3500);
+    setTimeout(() => {
+        toast.classList.remove('visible');
+    }, 3000);
 }
-window.showToast = showToast;
 
-// Setup Category & Search Filters
-function setupFilters() {
-    const filterBtns = document.querySelectorAll('.category-filters .filter-btn');
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            filterBtns.forEach(b => b.classList.remove('active'));
-            e.currentTarget.classList.add('active');
-            currentFilter = e.currentTarget.getAttribute('data-category');
-            renderMenu();
-        });
-    });
+function checkBusinessStatus() {
+    const statusTextHeader = document.getElementById('status-text-header');
+    const statusDot = document.querySelector('.status-dot');
+    
+    const now = new Date();
+    const day = now.getDay();
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const timeInMinutes = hour * 60 + minute;
 
-    const searchInput = document.getElementById('menu-search-input');
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            renderMenu();
-        });
+    let isOpen = false;
+    if (day >= 1 && day <= 6) { // Seg a Sab 11h as 23h
+        if (timeInMinutes >= 660 && timeInMinutes <= 1380) isOpen = true;
+    } else if (day === 0) { // Dom 16h as 22h
+        if (timeInMinutes >= 960 && timeInMinutes <= 1320) isOpen = true;
+    }
+
+    if (statusTextHeader) {
+        if (isOpen) {
+            statusTextHeader.innerText = 'Aberto Agora • Atendimento & Tele';
+            if (statusDot) statusDot.style.background = '#10B981';
+        } else {
+            statusTextHeader.innerText = 'Aberto Hoje às 11h • Faça seu Pedido';
+            if (statusDot) statusDot.style.background = '#EA580C';
+        }
     }
 }
 
-/* ==========================================================================
-   CONVITE FLUTUANTE DA ONIRA LABS (RETRÁTIL & TRANSPARENTE AO SCROLL)
-   ========================================================================== */
-function setupOniraCta() {
-    const cta = document.getElementById('onira-cta');
-    const fechar = document.getElementById('onira-cta-close');
+function setupScrollBehavior() {
+    const cta = document.querySelector('.onira-cta');
     if (!cta) return;
 
-    // Limpa chave antiga se houver
-    localStorage.removeItem('buona_cta_onira');
-
-    const CHAVE_COLAPSO = 'buona_cta_collapsed';
-    if (localStorage.getItem(CHAVE_COLAPSO) === '1') {
-        cta.classList.add('collapsed');
-    }
-
-    if (fechar) {
-        fechar.addEventListener('click', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            cta.classList.toggle('collapsed');
-            if (cta.classList.contains('collapsed')) {
-                localStorage.setItem(CHAVE_COLAPSO, '1');
-            } else {
-                localStorage.removeItem(CHAVE_COLAPSO);
-            }
-            if (window.lucide) lucide.createIcons();
-        });
-    }
-
-    // Transparência inteligente enquanto o usuário rola a página
-    let scrollTimer = null;
+    let scrollTimeout;
     window.addEventListener('scroll', () => {
         cta.classList.add('scrolling');
-        clearTimeout(scrollTimer);
-        scrollTimer = setTimeout(() => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
             cta.classList.remove('scrolling');
-        }, 500);
-    }, { passive: true });
-
-    if (window.lucide) lucide.createIcons();
+        }, 350);
+    });
 }
 
+window.toggleOniraCta = function() {
+    const cta = document.querySelector('.onira-cta');
+    if (cta) {
+        cta.classList.toggle('collapsed');
+    }
+};
