@@ -138,10 +138,10 @@ const SHOWCASE_CASES = {
         ]
     },
     pastelaria: {
-        title: "Buona Pastelaria — Pastéis & Porções",
+        title: "Pastelaria Artesanal & Crocâncias",
         niche: "PASTELARIA ARTESANAL & TRADIÇÃO",
-        domain: "buonapastelaria.com.br",
-        desc: "A demonstração navegável da Buona: mais de 30 sabores de pastéis salgados, especiais e doces, porções e caldo de cana. O cliente escolhe o tamanho e os adicionais em 2 toques e envia a comanda pronta no WhatsApp oficial (54) 3208-3933.",
+        domain: "pastelariatradicao.com.br",
+        desc: "Operação tradicional de pastéis salgados, doces e porções. O cliente escolhe tamanhos (P, G ou Porção com 10 unidades) e recheios especiais diretamente nas pills de cada produto.",
         orders: "+360",
         savings: "R$ 4.750",
         speed: "22s",
@@ -172,7 +172,7 @@ const SHOWCASE_CASES = {
     }
 };
 
-let currentCaseKey = 'pastelaria';
+let currentCaseKey = 'bebidas';
 
 // Inicialização após carregamento do DOM
 document.addEventListener('DOMContentLoaded', () => {
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMomentCards();
     initSmoothScroll();
     initSpellUIEffects();
-    renderCase('pastelaria');
+    renderCase('bebidas');
     if (window.lucide) {
         lucide.createIcons();
     }
@@ -343,7 +343,7 @@ function initRoiSimulator() {
         if (ctaBtn) {
             const formattedRev = formatCurrency(revenue);
             const formattedSav = formatCurrency(Math.round(monthlySavings));
-            const msg = encodeURIComponent(`Olá Jefferson! Simulei o delivery da Buona Pastelaria no Onira.fly com faturamento de ${formattedRev} e ${migrationPercent}% no canal próprio. Quero garantir os ${formattedSav}/mês de margem limpa no meu caixa!`);
+            const msg = encodeURIComponent(`Olá Jefferson! Simulei meu delivery no Onira.fly com faturamento de ${formattedRev} e ${migrationPercent}% no canal próprio. Quero garantir os ${formattedSav}/mês de margem limpa no meu caixa!`);
             ctaBtn.href = `https://wa.me/5554996862169?text=${msg}`;
         }
     }
@@ -398,11 +398,11 @@ function initHeroTicker() {
     const viewportEl = document.getElementById('hero-phone-scroll-viewport');
 
     const casesList = [
-        { key: 'pastelaria', domain: 'buonapastelaria.com.br', badge: '🥟 Buona Pastelaria • Canal Próprio', img: 'assets/screenshots/claem_mobile.jpg' },
         { key: 'bebidas', domain: 'adegabebidasexpress.com.br', badge: '🍷 Adega Express • Canal Próprio', img: 'assets/screenshots/montecristo_mobile.jpg' },
         { key: 'delicatessen', domain: 'delicatessenedocesnobres.com.br', badge: '🥐 Pâtisserie Fina • Canal Próprio', img: 'assets/screenshots/fafa_mobile.jpg' },
         { key: 'hamburgueria', domain: 'burgershopartesanal.com.br', badge: '🍔 Burger Shop • Canal Próprio', img: 'assets/screenshots/hamburgueria_mobile.jpg' },
-        { key: 'pizzaria', domain: 'forneriadguste.com.br', badge: '🍕 Forneria D\'guste • Canal Próprio', img: 'assets/screenshots/pizzaria_dguste_mobile.jpg' }
+        { key: 'pizzaria', domain: 'forneriadguste.com.br', badge: '🍕 Forneria D\'guste • Canal Próprio', img: 'assets/screenshots/pizzaria_dguste_mobile.jpg' },
+        { key: 'pastelaria', domain: 'pastelariatradicao.com.br', badge: '🥟 Pastelaria Artesanal • Canal Próprio', img: 'assets/screenshots/claem_mobile.jpg' }
     ];
 
     let currentIdx = 0;
